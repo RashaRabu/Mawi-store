@@ -1,1 +1,360 @@
-
+'use strict';
+const $ = selector => document.querySelector(selector);
+const rp = n => 'Rp' + n.toLocaleString('id-ID');
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths = {
+  cart:'M1 2h4l1 3h17l-3 11H7L4 5H1zm9 16a2 2 0 1 0 0 4 2 2 0 1 0 0-4m8 0a2 2 0 1 0 0 4 2 2 0 1 0 0-4',
+  user:'M12 2a5 5 0 1 0 0 10 5 5 0 1 0 0-10M3 22a9 8 0 0 1 18 0Z',
+  info:'M12 1a2.4 2.4 0 1 0 0 4.8A2.4 2.4 0 1 0 12 1M8 8h6v11h3v3H7v-3h3v-8H8Z',
+  gift:'M2 8h20v5h-9V8h-2v5H2zm2 6h7v8H4zm9 0h7v8h-7zM12 5C9-2 1 2 5 7l2 1h10l2-1c4-5-4-9-7-2M7 4q2-1 3 2-5 0-3-2m10 0q2 2-3 2 1-3 3-2',
+  trash:'M8 2h8v2h6v3H2V4h6zM4 9h16l-2 13H6z',
+  close:'M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z',
+  back:'M14 4l3 3-5 5 5 5-3 3-8-8z',
+  swap:'M1 8l6-6v4h11v4H7v4zm22 8-6 6v-4H6v-4h11v-4z'
+};
+const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${paths[id]}"/></svg>`;
+function pixel(rows, palette) {
+  return `<svg class="pixel" aria-hidden="true" shape-rendering="crispEdges" viewBox="0 0 ${rows[0].length} ${rows.length}">${rows.map((line,y)=>[...line].map((c,x)=>palette[c]?`<path fill="${palette[c]}" d="M${x} ${y}h1v1h-1z"/>`:'').join('')).join('')}</svg>`;
+}
+const tree = pixel([
+'.......y.......','......yyy......','.......y.......','......ggd......','.....wgggd.....','....wwgggrd....','.....ggydd.....','....grggggd....','...wgggggbdd...','..wwwggddddd...','....ggggggd....','...ggybgggrd...','..wggggggggdd..','.wwwgrggyddddd.','ggggggddddddddd','......ttt......','......ttt......'
+],{y:'#ffcd36',w:'#f5ffff',g:'#46bc47',d:'#158039',r:'#ff5248',t:'#995725',b:'#55e7ff'});
+function productArt(p) {
+  if(p.foto) return `<img src="${esc(p.foto)}" alt="">`;
+  const cape = ['...yyyyyyyyyyyyyy...','..yyoaaaaaaaaaaoyy..','...yoaaaaaaaaaaoy...','....oaaaaaaaaaao....','....oaaaaaaaaaao....','....oaaaawwaaaao....','....oawaawwaawao....','....oawwwwwwwwao....','....oaayyyyyyaao....','....oaaaaaaaaaao....','....oaaaaaaaaaao....','....oaaaaaaaaaao....','....oaaaaaaaaooo....','....oaaaaaooo.......','....oaaooo..........','....ooo.............'];
+  const key = ['...........aaaa.','..........ayyyaa','.........aya..ya','.........ay...ya','.........aya..ya','........ayyyyyya','.......ayaaaaaa.','......aya.......','.....aya........','....aya.........','...ayaaa........','..aya.aaa.......','.ayaaa.a........','aaya.aa.........','.aaa............','..aa............'];
+  return pixel(p.type==='keys'?key:cape,{a:p.warna,o:'#0007',w:'#fff8d0',y:'#ffd36a'});
+}
+const categories = {
+  ranks:['RANKS','Pilih rank untuk melihat fitur, permission dan isi kit.'],
+  shards:['SHARDS','Top up shards untuk membeli item dan upgrade di dalam game.'],
+  keys:['CRATE KEYS','Pilih crate dan jumlah key yang kamu mau.'],
+  leaderboard:['Leaderboard','Belum tersedia']
+};
+const rules = 'Pastikan nickname dan produk yang dibeli sudah benar. Pembelian yang telah diproses tidak dapat di-refund, kecuali karena kesalahan pihak MawiSMP atau ketentuan hukum. Pembelian tidak memberikan kekebalan terhadap peraturan server. Dengan membeli, kamu dianggap menyetujui ketentuan tersebut.';
+const read = key => { try { return JSON.parse(localStorage.getItem('mawi2_'+key)); } catch { return null; } };
+const save = (key,v) => { try {localStorage.setItem('mawi2_'+key,JSON.stringify(v));} catch {} };
+const validUser = u => u && ['Java','Bedrock'].includes(u.edition) && typeof u.nick==='string' &&
+  (u.edition==='Java'?/^[a-zA-Z0-9_]{3,16}$/:/^[\p{L}\p{N}_ .-]{1,24}$/u).test(u.nick) && u.nick.trim();
+let user = read('user');
+if(!validUser(user)) user = null;
+let cart = read('cart');
+if(!Array.isArray(cart)) cart = [];
+let products, route, notice, returnToCart=false;
+const modal = $('dialog');
+const find = id => products.find(p=>p.id===id);
+const go = page => location.hash==='#'+page ? render() : location.hash=page;
+const label = p => p.type==='ranks' ? p.nama+' · '+(p.hari?p.hari+' hari':p.durasi||'Permanen') : p.nama;
+function tell(s) {
+  clearTimeout(notice);
+  if(modal.open){const alert = modal.querySelector(".feedback"); if(alert){alert.textContent=s;alert.scrollIntoView?.({block:"nearest"});return;}}
+  $('#toast').textContent=s;
+  notice=setTimeout(()=>$('#toast').textContent='',2700);
+}
+function header() {
+  $('header').innerHTML=`<a class="brand" href="#home"><img src="${esc(STORE.logo)}" alt="">MawiSMP</a>
+    <nav><a href="#cart" aria-label="Keranjang, ${cart.length} produk" title="Keranjang">${icon('cart')}${cart.length?`<b>${cart.length}</b>`:''}</a>
+    <a href="#account" aria-label="Akun Minecraft" title="${esc(user?.nick||'Login')}">${icon('user')}</a></nav>`;
+}
+function wordmark(){
+  const letters={
+    M:['1100011','1110111','1111111','1011101','1001001','1000001','1000001'],
+    A:['1111111','1111111','1001001','1110111','1100011','1101011','1100011'],
+    W:['1001001','1001001','1101011','1101011','1111111','1110111','1100011'],
+    I:['11','11','11','11','11','11','11'],
+    S:['11111','11000','11000','11111','00011','00011','11111'],
+    P:['11111','11011','11011','11111','11000','11000','11000']
+  };
+  function line(word,x,y,fill,shadow) {
+    let path='';
+    for(const letter of word){
+      const rows=letters[letter];
+      rows.forEach((row,i)=>[...row].forEach((value,j)=>{if(value==='1')path+='M'+(x+j)+' '+(y+i)+'h1v1h-1Z';}));
+      x+=rows[0].length+0.65;
+    }
+    return `<path d="${path}" transform="translate(0 1.1)" stroke="#080808" stroke-width="1.15"/>
+      <path d="${path}" stroke="#080808" stroke-width="1.15"/>
+      <path d="${path}" transform="translate(0 .65)" fill="${shadow}"/><path d="${path}" fill="${fill}"/>`;
+  }
+  return `<a class="wordmark" href="#home" aria-label="MawiSMP"><svg viewBox="0 0 27 18">
+    <defs><pattern id="stripe" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="3" height="3" fill="#c9f600"/><rect width="1" height="3" fill="#afe100"/></pattern></defs>
+    ${line('MAWI',1,1,'url(#stripe)','#556600')}${line('SMP',4.35,9,'#fff3d6','#bbb29c')}</svg></a>`;
+}
+function footer() {
+  $('footer').innerHTML=`${STORE.footerLogo?`<img src="${esc(STORE.footerLogo)}" alt="MawiSMP">`:wordmark()}
+   <p><strong>MawiSMP</strong> • All Rights Reserved.</p>
+   <div><a href="#tutorial">Tutorial Beli</a><a href="#rules">Rules</a><a href="${STORE.vote}" target="_blank" rel="noopener">Vote</a>
+   <a href="${STORE.discord}" target="_blank" rel="noopener">Discord</a><a href="${STORE.channel}" target="_blank" rel="noopener">WhatsApp</a><button data-action="copy">Copy IP</button></div>`;
+}
+function saleBanner() {
+  const flash = products.filter(p=>p.flash);
+  if(!flash.length) return '';
+  const subtitle = flash.map(p=>p.nama+' '+rp(p.harga)).join(' • ');
+  const duration = flash.every(p=>p.hari===flash[0].hari)?' · '+flash[0].hari+' HARI':'';
+  return `<a href="#ranks" class="box event">
+    <div class="promo">${tree}<div><h1>${esc(STORE.event.judul)}</h1><strong>${esc(subtitle+duration)}</strong></div></div>
+    <div class="countdown" role="timer" aria-label="Sisa waktu promo">${['Hari','Jam','Menit','Detik'].map(unit=>`<div><b>00</b><small>${unit}</small></div>`).join('')}</div>
+  </a>`;
+}
+function home() {
+  return saleBanner()+`<section class="grid categories">${Object.entries(categories).map(([id,[title]],i)=>
+    `<a class="category" href="#${id}"><div class="photo" style="--x:${i%2*100}%;--y:${Math.floor(i/2)*100}%;${STORE.covers[id]?`background-image:url('${esc(STORE.covers[id])}');background-size:cover;background-position:center`:''}"></div><div class="caption"><h2>${title}</h2>Click to view</div></a>`).join('')}</section>
+    <section class="grid notes"><article class="box"><h2>Informasi</h2><p>Kami terus menjaga server tetap online dan mengembangkan fitur baru. Setiap pembelian di toko ini membantu tim MawiSMP membiayai operasional server. Terima kasih sudah ikut mendukung kami!</p></article>
+    <article class="box"><h2>Rules pembelian</h2><p>${rules}</p></article></section>`;
+}
+function tick() {
+  const now = Date.now();
+  if(stateKey(now)!==lastState) {render();tell('Periode promo berubah. Cek kembali harga pesanan.');return;}
+  const t = Math.max(0,Math.ceil((Date.parse(STORE.event.selesai)-now)/1000));
+  const times=[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60];
+  document.querySelectorAll('.countdown b').forEach((el,i)=>el.textContent=String(times[i]).padStart(2,'0'));
+}
+const heading = (title,desc='')=>`<section class="box heading"><a aria-label="Kembali ke toko" href="#home">${icon('back')}</a><h1>${esc(title)}</h1>${desc?`<p>${esc(desc)}</p>`:''}</section>`;
+function action(name, ico, text, id='',extra='') {
+  return `<button type="button" class="btn ${extra}" data-action="${name}" data-id="${id}" aria-label="${esc(text)}" title="${esc(text)}">${icon(ico)}</button>`;
+}
+function price(p,q) {
+  if(p.harga==null) return '<strong class="price">Hubungi admin</strong>';
+  return `<strong class="price">${q.pct?`<s>${rp(q.base)}</s> `:''}${rp(q.total)}</strong>`;
+}
+const buttons=p=>action('buy','cart','Beli '+p.nama,p.id)+action('gift','gift','Gift '+p.nama,p.id);
+function listing(type) {
+  const best = Math.max(...products.map(p=>p.terjual));
+  return heading(...categories[type])+`<section class="grid products">${products.filter(p=>p.type===type).map(p=>{
+    const q=quote(p);
+    const upgrade=STORE.ranks.findIndex(r=>r.id===p.id)>0;
+    return `<article class="box product">
+      <div class="ribbons">${best>0 && p.terjual===best?'<small>Paling banyak di beli</small>':''}${p.flash?'<small>Flash Sale</small>':q.pct?`<small>−${q.pct}%</small>`:''}</div>
+      <button class="art" data-action="info" data-id="${p.id}" aria-label="Lihat ${esc(p.nama)}">${productArt(p)}</button>
+      <h2>${esc(p.nama)}</h2>
+      <span class="meta">${p.type==='ranks'?p.hari?p.hari+' hari':p.durasi||'Permanen':p.type==='keys'?'Per key · Pilih jumlah':p.bonus?'Termasuk bonus '+p.bonus.toLocaleString('id-ID'):'Top up'}</span>
+      ${price(p,q)}
+      <div class="actions">${action('info','info','Info '+p.nama,p.id)}${buttons(p)}</div>
+      ${upgrade?`<button class="link" data-action="upgrade" data-id="${p.id}">${icon('swap')} Upgrade rank</button>`:''}
+    </article>`;
+  }).join('')}</section>`;
+}
+function popup(title,body) {
+  modal.innerHTML=`<div class="modal-inner">${action('close','close','Tutup','','red close')}<h2 id="modal-title">${esc(title)}</h2>${body}<p role="alert" class="feedback"></p></div>`;
+  if(!modal.open) modal.showModal();
+  modal.scrollTop=0;
+}
+function info(p) {
+  let body='';
+  if(p.type==='ranks') {
+    const index=STORE.ranks.findIndex(r=>r.id===(p.rank||p.id));
+    const features=index<0?p.fitur:STORE.ranks.slice(0,index+1).flatMap(r=>r.fitur);
+    body=`<h3>Fitur &amp; permission</h3>
+      ${p.limit?`<div class="limits">${['Auction','Home','Order'].map((k,i)=>`<div>${k}<b>${p.limit[i]}</b></div>`).join('')}</div>`:''}
+      <ul>${features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+      ${index>=0||p.kit?`<h3>Kit ${esc(p.nama)}</h3>${p.kit?`<img class="kit" alt="Isi kit ${esc(p.nama)}" src="${esc(p.kit)}">`:''}
+      <p>Cooldown kit · ${p.cooldown==null?'Belum ditentukan':p.cooldown===0?'Tanpa cooldown':p.cooldown+' hari'}</p>`:''}`;
+  } else if(p.type==='shards') {
+    body=`<h3>Isi paket</h3><p>${p.jumlah.toLocaleString('id-ID')} Shards${p.bonus?' <em>+'+p.bonus.toLocaleString('id-ID')+' bonus</em>':''}</p>
+      <p>Shards masuk ke wallet di dalam game dan bisa digunakan untuk membeli item serta upgrade di MawiSMP.</p>`;
+  } else {
+    body=`<p>Gunakan key ini untuk membuka crate ${esc(p.nama.replace(/ Key$/,''))} di MawiSMP.</p>
+    <h3>Paket key</h3>${p.paket.map(([n,price])=>`<p>${n} key · ${rp(price)}</p>`).join('')}
+    ${p.bonus.map(([n,b])=>`<p><em>Mulai ${n} key, bonus ${b} key</em></p>`).join('')}`;
+  }
+  popup(label(p),body+price(p,quote(p))+`<div class="actions">${buttons(p)}</div>`);
+}
+function personFields(profile=null) {
+  return `<div class="editions">${['Java','Bedrock'].map(e=>`<label><input name="edition" type="radio" required value="${e}" ${(profile?.edition||'Java')===e?'checked':''}><span>${e}</span></label>`).join('')}</div>
+    <input type="text" name="nick" maxlength="24" placeholder="Enter your in-game username" aria-label="Nickname Minecraft" value="${esc(profile?.nick||'')}" required autocomplete="off">`;
+}
+function getPerson(form) {
+  const u={edition:form.elements.edition.value,nick:form.elements.nick.value.trim()};
+  if(validUser(u)) return u;
+  tell(u.edition==='Java'?'Java perlu 3–16 huruf, angka atau garis bawah.':'Periksa lagi gamertag Bedrock.');
+  form.elements.nick.focus();
+  return null;
+}
+function account() {
+  return `<section class="box narrow"><h1>${user?'AKUN MINECRAFT':'PLEASE LOG IN'}</h1><p>Pilih edisi dan masukkan nickname Minecraft kamu untuk melanjutkan pembelian.</p>
+    <form id="login">${personFields(user)}<button class="btn wide">${user?'Simpan':'Login'}</button></form>
+    ${user?'<button class="link" data-action="logout">Logout</button>':''}</section>`;
+}
+function stepper(qty,index='') {
+  return `<div class="stepper" data-index="${index}"><button type="button" data-action="minus" aria-label="Kurangi jumlah">−</button>
+   <input aria-label="Jumlah" name="qty" type="number" inputmode="numeric" min="1" max="999" required value="${qty}" ${index!==''?'readonly':''}>
+   <button type="button" data-action="plus" aria-label="Tambah jumlah">+</button></div>`;
+}
+function orderForm(p,mode) {
+  const gifting=mode==='gift';
+  const before=STORE.ranks.slice(0,STORE.ranks.findIndex(r=>r.id===p.id));
+  const canUpgrade=STORE.ranks.findIndex(r=>r.id===p.id)>0;
+  popup((gifting?'Gift · ':'')+label(p),`<form id="order">
+    ${gifting?'<h3>Nickname penerima</h3>'+personFields():''}
+    ${canUpgrade?`<label>Pilihan rank<select name="from"><option value="">Beli rank baru</option>${before.map(r=>`<option value="${r.id}">Upgrade dari ${esc(r.nama)}</option>`).join('')}</select></label><p class="hint"></p>`:''}
+    ${p.type==='keys'?`<div class="packs">${p.paket.map(([n])=>`<button type="button" data-action="pack" data-id="${n}">${n} keys</button>`).join('')}</div>
+      ${p.bonus.map(([n,b])=>`<p>Mulai ${n} key, bonus ${b} key</p>`).join('')}`:''}
+    ${p.type!=='ranks'?stepper(1):''}<div id="quote"></div>
+    <button class="btn wide">${p.harga==null?'Konsultasi via WhatsApp':'Masukkan ke keranjang'}</button>
+    </form>`);
+  const form=$('#order');
+  if(mode==='upgrade') form.elements.from.value=before.at(-1).id;
+  const quantity=()=>Number(form.elements.qty?.value??1);
+  const from=()=>form.elements.from?.value||'';
+  form.oninput=()=>{
+    if(form.elements.from) $('.hint').textContent=from()?'Admin akan cek rank permanen sebelumnya.':'';
+    if(form.elements.qty && !form.elements.qty.validity.valid) {$('#quote').textContent='Pilih 1–999';return;}
+    const q=quote(p,quantity(),from());
+    $('#quote').innerHTML=price(p,q)+(q.bonus?`<em>+ ${q.bonus} bonus · Total ${quantity()+q.bonus} key</em>`:'');
+  };
+  form.oninput();
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const gift=gifting?getPerson(form):null;
+    if(gifting&&!gift) return;
+    add(p,quantity(),from(),gift);
+  };
+}
+function add(p,qty=1,from='',gift=null) {
+  if(p.harga==null) {
+    modal.close();
+    const recipient=gift?' untuk '+displayUser(gift):user?' untuk '+displayUser(user):'';
+    location.href=wa('Halo Admin MawiSMP! Saya mau tanya harga dan fitur Rank '+p.nama+recipient+'.');
+    return;
+  }
+  const item=cart.find(c=>c.id===p.id && JSON.stringify(c.gift)===JSON.stringify(gift) && c.from===from);
+  if(item && p.type==='ranks') {tell('Rank ini sudah ada di keranjang.');return;}
+  if(item && item.qty+qty>999) {tell('Maksimal 999 per produk.');return;}
+  if(item) item.qty+=qty;
+  else cart.push({id:p.id,qty,from,gift});
+  modal.close();
+  sync();
+  if(route==='cart') drawCart();
+  tell(p.nama+' masuk ke keranjang.');
+}
+function sync(){
+  save('cart',cart);
+  header();
+}
+function displayUser(u){ return u.nick+' ('+u.edition+')'; }
+function wa(text){ return 'https://wa.me/'+STORE.whatsapp+'?text='+encodeURIComponent(text); }
+function summarize() {
+  const rows=cart.map(c=>{
+    const p=find(c.id), q=quote(p,c.qty,c.from);
+    const title=(c.from?'Upgrade '+find(c.from).nama+' ke ':'')+label(p);
+    const detail=(q.bonus?' + '+q.bonus+' bonus':'')+(c.gift?' · Gift untuk '+displayUser(c.gift):'');
+    return {p,c,q,title,detail};
+  });
+  const subtotal=rows.reduce((s,r)=>s+r.q.base,0);
+  const total=rows.reduce((s,r)=>s+r.q.total,0);
+  return {rows,subtotal,total};
+}
+function drawCart(){
+  const {rows,total,subtotal}=summarize();
+  $('main').innerHTML=`<section class="box checkout">
+    <h2>Checkout <em>${rp(total)}</em></h2>
+    ${rows.length?rows.map(({p,c,q,title,detail},i)=>`<article class="line">
+      <h3>${esc(title)}</h3>${detail?`<p>${esc(detail.replace(/^ · /,''))}</p>`:''}
+      ${price(p,q)}${p.type==='ranks'?'':stepper(c.qty,i)}
+      <div class="actions">${action('info','info','Info '+p.nama,p.id)}${action('remove','trash','Hapus '+p.nama,i,'red')}</div>
+    </article>`).join(''):'<p>Keranjang masih kosong.</p>'}
+    ${rows.length?`<div class="summary">Subtotal <b>${rp(subtotal)}</b>Diskon <b>−${rp(subtotal-total)}</b>Total <em>${rp(total)}</em></div>`:''}
+    <a class="btn wide secondary" href="#home">Continue Shopping</a>
+    ${rows.length?user?`<form id="checkout"><h3>Complete purchase</h3>
+      <a class="change" href="#account">${esc(displayUser(user))} · Ubah akun</a>
+      <label><input type="checkbox" required><span>Saya menyetujui <button type="button" class="link" data-action="rules">aturan pembelian</button> MawiSMP.</span></label>
+      <label><input type="checkbox" required>Saya berusia di atas 16 tahun atau mendapat izin wali dan setuju data pesanan digunakan untuk transaksi ini.</label>
+      <label><input type="checkbox" required>Nickname ${esc(user.nick)} adalah milik saya dan data penerima sudah benar.</label>
+      <button class="btn wide">Checkout via WhatsApp</button></form>`:'<button class="btn wide" data-action="login">Login untuk checkout</button>':''}
+    </section>`;
+  if($('#checkout')) $('#checkout').onsubmit=e=>{
+    e.preventDefault();
+    if(stateKey(Date.now())!==lastState) {tick();return;}
+    const lines=rows.map(r=>'• '+r.title+' ×'+r.c.qty+r.detail+' — '+rp(r.q.total));
+    location.href=wa(['Halo Admin MawiSMP!','Saya ingin melakukan pembelian.','','Nickname: '+user.nick,'Edition: '+user.edition,'','Detail Pesanan',...lines,'','Subtotal: '+rp(subtotal),'Diskon: '+rp(subtotal-total),'Total: '+rp(total),'','Mohon kirimkan QRIS untuk pembayaran.'].join('\n'));
+  };
+}
+function tutorial() {
+  return heading('TUTORIAL BELI')+`<section class="box guide">${[
+    ['1. Login Minecraft','Buka ikon akun di kanan atas, pilih Java atau Bedrock, lalu isi nickname persis seperti di game.'],
+    ['2. Pilih produk','Buka Ranks, Shards atau Crate Keys. Tekan ikon info untuk melihat detail. Untuk upgrade, pilih rank permanen yang kamu punya.'],
+    ['3. Masukkan ke keranjang','Gunakan ikon keranjang untuk diri sendiri atau ikon hadiah untuk player lain. Pastikan edisi dan nickname penerima gift sudah benar.'],
+    ['4. Checkout lewat WhatsApp','Buka keranjang, periksa jumlah dan total harga, lalu setujui aturan pembelian. Tekan Checkout via WhatsApp dan kirim pesan yang sudah disiapkan.'],
+    ['5. Bayar lewat QRIS','Tunggu admin mengonfirmasi harga dan mengirim QRIS. Setelah membayar, kirim bukti pembayaran di chat yang sama. Admin akan memproses pembelianmu.']
+  ].map(([q,a],i)=>`<details ${!i?'open':''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`;
+}
+let lastState;
+const stateKey=now=>[STORE.event.aktif && available(STORE.event,now),available(STORE.diskon,now)].join();
+function render() {
+  modal.close();
+  const now=Date.now();
+  lastState=stateKey(now);
+  route=location.hash.slice(1)||'home';
+  products=catalog(now);
+  const count=cart.length;
+  cart=cart.filter(c=>{
+    const p=find(c?.id);
+    if(!p||p.harga==null||(c.gift&&!validUser(c.gift))) return false;
+    try { quote(p,c.qty,c.from);return true; } catch { return false; }
+  });
+  if(cart.length<count) tell('Produk yang sudah tidak tersedia dikeluarkan dari keranjang.');
+  sync();
+  if(route==='cart') drawCart();
+  else if(route==='account') {
+    $('main').innerHTML=account();
+    $('#login').onsubmit=e=>{
+      e.preventDefault();
+      const u=getPerson(e.target);
+      if(!u)return;
+      user=u; save('user',user);
+      go(returnToCart||cart.length?'cart':'home');
+      returnToCart=false;
+    };
+  } else if(route==='tutorial') $('main').innerHTML=tutorial();
+  else if(route==='rules') $('main').innerHTML=heading('Rules pembelian',rules);
+  else if(Object.hasOwn(categories,route)) $('main').innerHTML=listing(route);
+  else $('main').innerHTML=home();
+  tick();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',async e=>{
+  if(e.target===modal) {modal.close();return;}
+  const btn=e.target.closest('[data-action]');
+  if(!btn)return;
+  const {action:act,id}=btn.dataset;
+  const p=find(id);
+  if(act==='close') modal.close();
+  if(act==='copy') {
+    try { await navigator.clipboard.writeText(STORE.ip);tell('IP disalin · '+STORE.ip); }
+    catch {popup('IP Server','<input aria-label="IP server" readonly value="'+esc(STORE.ip)+'">');$('dialog input').select();}
+  }
+  if(act==='info') info(p);
+  if(act==='rules') popup('Rules pembelian','<p>'+rules+'</p>');
+  if(act==='buy'||act==='gift'||act==='upgrade') {
+    if(act==='buy' && p.type!=='keys') add(p);
+    else orderForm(p,act);
+  }
+  if(act==='pack') {
+    $('#order').elements.qty.value=id;
+    $('#order').oninput();
+  }
+  if(act==='minus'||act==='plus') {
+    const group=btn.closest('.stepper'),index=group.dataset.index;
+    const input=group.querySelector('input');
+    const value=Math.min(999,Math.max(1,Math.floor(Number(input.value))+(act==='plus'?1:-1)));
+    if(index==='') {input.value=value;$('#order').oninput();}
+    else {cart[index].qty=value;sync();drawCart();}
+  }
+  if(act==='remove') {cart.splice(Number(id),1);sync();drawCart();}
+  if(act==='login') {returnToCart=true;go('account');}
+  if(act==='logout') {user=null;save('user',null);returnToCart=false;go('home');}
+});
+document.body.style.setProperty('--wall','url("'+STORE.background+'")');
+window.addEventListener('hashchange',render);
+footer();
+render();
+setInterval(tick,1000);
+const start=performance.now();
+function loadFrame(t){
+  const progress=Math.min(1,Math.max(0,(t-start)/660));
+  $('#loader').textContent=1+Math.floor(99*progress);
+  if(progress<1) requestAnimationFrame(loadFrame);
+  else $('#loader').classList.add('done');
+}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches) $('#loader').remove();
+else requestAnimationFrame(loadFrame);
