@@ -28,7 +28,7 @@ const STORE = {
 
   // Potongan terbesar yang berlaku menang. Contoh Nike 30, ranks 20, semua 10 = 30%.
   // Angka 0 mematikan diskon. Tanggal kosong berarti tidak ada batas waktu.
-  diskon: { semua: 0, ranks: 50, shards: 0, keys: 0, mulai: '', selesai: '' },
+  diskon: { semua: 0, ranks: 0, shards: 0, keys: 0, mulai: '', selesai: '' },
 
   // Flash sale terpisah dari diskon di atas. Harga final, tanpa diskon tambahan.
   event: {
@@ -41,29 +41,42 @@ const STORE = {
   },
 
   // Isi terjual sesuai transaksi lunas. Produk dengan angka tertinggi dapat label.
-  // Urutkan dari tier terendah. Fitur tiap tier ditambahkan ke fitur sebelumnya.
-  // limit = [Auction, Home, Order]. Isi commands dan extras per baris rank.
-  // bebasCooldown menambahkan catatan pada command yang sudah terbuka.
-  // cooldown dalam hari. Contoh kit: 'assets/kit-nike.png', cooldown: 7.
+  // Urutkan dari tier terendah. Commands dan fitur ditambahkan ke tier sebelumnya.
+  // Limit, cooldown, laju playtime, dan bonus pembelian adalah total per rank.
+  // Kit: masukkan path gambar, misalnya 'assets/kit-crocs.png'.
+  menitAktif: 120,
   ranks: [
-    { id: 'crocs', nama: 'Crocs', harga: 40000, diskon: 0, terjual: 0, warna: '#b8ff00',
-      limit: [14,4,14], fitur: [], commands: ['/craft','/ec'],
-      foto: '', kit: '', cooldown: null },
-    { id: 'nike', nama: 'Nike', harga: 100000, diskon: 0, terjual: 0, warna: '#ffe600',
-      limit: [20,6,20], fitur: ['Tanpa cooldown RTP'], commands: ['/hat','/trash','/nick'],
-      foto: '', kit: '', cooldown: null },
-    { id: 'dior', nama: 'Dior', harga: 150000, diskon: 0, terjual: 0, warna: '#ff77b8',
-      limit: [26,8,26], fitur: [], commands: ['/feed'], bebasCooldown: ['/craft','/ec'],
-      foto: '', kit: '', cooldown: null },
-    { id: 'rolex', nama: 'Rolex', harga: 200000, diskon: 0, terjual: 0, warna: '#00ff95',
-      limit: [32,14,32], fitur: ['FastBuy di Auction'], commands: ['/heal'], bebasCooldown: ['/feed'], extras: ['Dapat shards saat bermain'],
-      foto: '', kit: '', cooldown: null },
-    { id: 'gucci', nama: 'Gucci', harga: 300000, diskon: 0, terjual: 0, warna: '#ff872a',
-      limit: [38,20,38], fitur: ['FastSell di Auction','RTP bypass'], commands: ['/repair'], bebasCooldown: ['/heal'],
-      foto: '', kit: '', cooldown: null },
-    { id: 'mawi', nama: 'Mawi', harga: 400000, diskon: 0, terjual: 0, warna: '#00d9ff',
-      limit: [44,25,44], fitur: ['Bypass semua cooldown'], commands: ['/ptime','/pweather'], extras: ['Akses semua kit'],
-      foto: '', kit: '', cooldown: null }
+    { id: 'crocs', nama: 'Crocs', harga: 20000, diskon: 0, terjual: 0, warna: '#b8ff00',
+      limit: { auction: 12, order: 12, sethome: 5 },
+      commands: ['/craft','/ec','/hat'],
+      fitur: ['Exclusive Prefix','Exclusive Nickname Color','Exclusive Armor Trim','Purchase & Upgrade Broadcast'],
+      foto: '', kit: '', cooldownJam: 72, shardPerMenit: 0,
+      bonusBeli: { shards: 2000, money: 500000, common: 2 } },
+    { id: 'nike', nama: 'Nike', harga: 50000, diskon: 0, terjual: 0, warna: '#ffe600',
+      limit: { auction: 16, order: 16, sethome: 8 },
+      commands: ['/feed','/loom','/stonecutter'], fitur: [],
+      foto: '', kit: '', cooldownJam: 72, shardPerMenit: 0,
+      bonusBeli: { shards: 5000, money: 1000000, common: 4, primus: 1 } },
+    { id: 'dior', nama: 'Dior', harga: 70000, diskon: 0, terjual: 0, warna: '#ff77b8',
+      limit: { auction: 20, order: 20, sethome: 12 },
+      commands: ['/anvil','/grindstone'], fitur: [],
+      foto: '', kit: '', cooldownJam: 72, shardPerMenit: 1,
+      bonusBeli: { shards: 7500, money: 1500000, common: 6, primus: 2, nemesis: 1 } },
+    { id: 'rolex', nama: 'Rolex', harga: 100000, diskon: 0, terjual: 0, warna: '#00ff95',
+      limit: { auction: 25, order: 25, sethome: 16 },
+      commands: ['/smithingtable'], fitur: [],
+      foto: '', kit: '', cooldownJam: 48, shardPerMenit: 3,
+      bonusBeli: { shards: 12000, money: 2000000, common: 8, primus: 3, nemesis: 2, baldwin: 1 } },
+    { id: 'gucci', nama: 'Gucci', harga: 150000, diskon: 0, terjual: 0, warna: '#ff872a',
+      limit: { auction: 35, order: 35, sethome: 20 },
+      commands: ['/repair'], fitur: ['Akses Colored Chat','Exclusive Particles'],
+      foto: '', kit: '', cooldownJam: 48, shardPerMenit: 6,
+      bonusBeli: { shards: 20000, money: 3000000, common: 10, primus: 4, nemesis: 3, baldwin: 2, spawner: 1 } },
+    { id: 'mawi', nama: 'Mawi', harga: 200000, diskon: 0, terjual: 0, warna: '#00d9ff',
+      limit: { auction: 50, order: 50, sethome: 30 },
+      commands: ['/repair all'], fitur: ['Exclusive Join Message','Exclusive Join Sound','Priority Join'],
+      foto: '', kit: '', cooldownJam: 48, shardPerMenit: 10,
+      bonusBeli: { shards: 30000, money: 5000000, common: 15, primus: 5, nemesis: 5, baldwin: 3, spawner: 2 } }
   ],
   // Isi harga untuk menjual langsung. null = konsultasi ke admin.
   custom: { id: 'custom', nama: 'Custom', harga: null, durasi: 'Sesuai kesepakatan', diskon: 0, terjual: 0,

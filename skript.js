@@ -100,7 +100,7 @@ function home() {
   return saleBanner()+`<section class="grid categories">${Object.entries(categories).map(([id,[title]],i)=>
     `<a class="category" href="#${id}"><div class="photo" style="--x:${i%2*100}%;--y:${Math.floor(i/2)*100}%;${STORE.covers[id]?`background-image:url('${esc(STORE.covers[id])}');background-size:cover;background-position:center`:''}"></div><div class="caption"><h2>${title}</h2>Click to view</div></a>`).join('')}</section>
     <section class="grid notes"><article class="box"><h2>Informasi</h2><p>Kami terus menjaga server tetap online dan mengembangkan fitur baru. Setiap pembelian di toko ini membantu tim MawiSMP membiayai operasional server. Terima kasih sudah ikut mendukung kami!</p></article>
-    <article class="box"><h2>Rules pembelian</h2><p>${rules}</p></article></section>`;
+    <article class="box"><h2>Rules pembelian</h2><p>${rules}</p><a class="link terms-link" href="#rules">Ketentuan rank</a></article></section>`;
 }
 function tick() {
   const now = Date.now();
@@ -147,7 +147,7 @@ function listing(type) {
   }).join('')}</section>`;
 }
 function popup(title,body) {
-  modal.innerHTML=`<div class="modal-inner">${action('close','close','Tutup','','red close')}<h2 id="modal-title">${esc(title)}</h2>${body}<p role="alert" class="feedback"></p></div>`;
+  modal.innerHTML=`<div class="modal-inner"><div class="modal-top">${action('close','close','Tutup','','red close')}<h2 id="modal-title">${esc(title)}</h2></div>${body}<p role="alert" class="feedback"></p></div>`;
   if(!modal.open) modal.showModal();
   modal.scrollTop=0;
 }
@@ -159,7 +159,40 @@ function benefitList(title, items, variant='') {
   </section>`;
 }
 
-function rankDetails(p) {
+const rankTerms = [
+  'Upgrade rank cukup membayar selisih harga.',
+  'Bonus pembelian hanya diberikan satu kali.',
+  'Saat upgrade, kamu hanya menerima selisih bonus pembelian.',
+  'Hanya kit dari rank tertinggi yang bisa diklaim.',
+  `Bonus playtime berlaku maksimal ${STORE.menitAktif} menit aktif per hari.`,
+  'Waktu AFK tidak dihitung untuk bonus playtime.',
+  'Bonus playtime antar-rank tidak ditumpuk.',
+  'Command tertentu tidak bisa digunakan saat combat.',
+  'Priority Join tidak menendang pemain lain.'
+];
+const rankTermsList=()=>`<ul class="terms-list">${rankTerms.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+const rankTermsFold=()=>`<details class="rank-terms"><summary>Ketentuan pembelian rank</summary>${rankTermsList()}</details>`;
+const num=n=>n.toLocaleString('id-ID');
+const rewardNames={shards:'Shards',money:'Money',common:'Common Key',primus:'Primus Key',nemesis:'Nemesis Key',baldwin:'Baldwin Key',spawner:'Spawner Key'};
+function rewardText([key,amount]) {
+  return (key==='money'?'$':'')+num(amount)+' '+rewardNames[key];
+}
+function rewardSection(q,from='') {
+  if(!q.rewards.length) return '';
+  const heading=from?'Selisih bonus upgrade':'Bonus pembelian';
+  const items=q.rewards.map(item=>`<strong>${esc(rewardText(item))}</strong>`);
+  return benefitList(heading,items,'extras rewards')+
+    '<p class="bonus-note">Bonus hanya diberikan satu kali. Admin akan mengecek riwayat penerima.</p>';
+}
+function playtimeDetails(rate) {
+  if(!rate) return '';
+  return benefitList('Bonus playtime',[
+    `<strong>+${rate} ${rate===1?'Shard':'Shards'}</strong> setiap 60 detik`,
+    `<strong>+${num(rate*60)} Shards</strong> per jam`,
+    `Maksimal <strong>${num(rate*STORE.menitAktif)} Shards</strong> per hari`
+  ],'playtime')+`<p class="bonus-note">Dihitung selama ${STORE.menitAktif} menit aktif per hari. Waktu AFK tidak dihitung dan bonus antar-rank tidak ditumpuk.</p>`;
+}
+function rankDetails(p,from='') {
   const index=STORE.ranks.findIndex(r=>r.id===(p.rank||p.id));
   const tiers=index<0 ? [p] : STORE.ranks.slice(0,index+1);
   const collect=field=>[...new Set(tiers.flatMap(tier=>tier[field]||[]))];
@@ -168,33 +201,37 @@ function rankDetails(p) {
     `Rank ini memberi kamu akses ke fitur berikut ${duration}.`;
   const features=[];
   if (p.limit) {
-    const [auction,home,order]=p.limit;
-    features.push(`Buat hingga <strong>${esc(home)} Homes</strong>`,
-      `Pasang hingga <strong>${esc(auction)} item di Auction</strong>`,
-      `Buat hingga <strong>${esc(order)} Orders</strong>`);
+    const {auction,order,sethome}=p.limit;
+    features.push(`Maksimal <strong>${auction} item di Auction House</strong>`,
+      `Maksimal <strong>${order} Order</strong>`,
+      `Maksimal <strong>${sethome} Sethome</strong>`);
   }
   for(const text of collect('fitur')) {
-    features.push(esc(text).replace(/\b(FastBuy|FastSell)\b/g,'<strong class="special">$1</strong>'));
+    features.push(text==='Priority Join'?
+      '<strong class="special">Priority Join</strong> <i>(tanpa menendang pemain lain)</i>':esc(text));
   }
-  const free=new Set(collect('bebasCooldown'));
-  const commands=collect('commands').map(cmd=>
-    `Akses <strong>${esc(cmd)}</strong>${free.has(cmd)?' <i>(tanpa cooldown)</i>':''}`);
+  const commands=collect('commands').map(cmd=>`Akses <strong>${esc(cmd)}</strong>`);
   const extras=collect('extras').map(text=>`<strong>${esc(text)}</strong>`);
-  if(index>=0||p.kit) {
-    const cooldown=p.cooldown==null?'Belum ditentukan':p.cooldown===0?'Tanpa cooldown':esc(p.cooldown)+' hari';
-    extras.push(`Kit <strong>${esc(p.nama)}</strong>`,`Cooldown kit · <strong>${cooldown}</strong>`);
+  if(index>=0) {
+    extras.push('<strong>Exclusive CPVP Shulker Kit</strong>',
+      `Cooldown kit · <strong>${p.cooldownJam} jam</strong> (${p.cooldownJam/24} hari)`);
   }
+  const rewards=rewardSection(quote(p,1,from),from);
   return `<p class="intro">${intro}</p>
     ${benefitList('Features',features)}
-    ${benefitList('Commands',commands)}
+    ${benefitList('Commands',commands,'commands')}
+    ${commands.length?'<p class="bonus-note">Command tertentu tidak bisa digunakan saat combat.</p>':''}
     ${benefitList('Extras',extras,'extras')}
-    ${p.kit?`<img class="kit" alt="Isi kit ${esc(p.nama)}" src="${esc(p.kit)}">`:''}`;
+    ${p.kit?`<img class="kit" alt="Isi kit ${esc(p.nama)}" src="${esc(p.kit)}">`:''}
+    ${playtimeDetails(p.shardPerMenit)}
+    ${rewards || (p.flash?`<p class="bonus-note">Konfirmasi bonus pembelian rank ${esc(p.hari)} hari dengan admin.</p>`:'')}
+    ${rankTermsFold()}`;
 }
 
-function info(p) {
+function info(p,from='') {
   let body='';
   if(p.type==='ranks') {
-    body=rankDetails(p);
+    body=rankDetails(p,from);
   } else if(p.type==='shards') {
     body=`<h3>Isi paket</h3><p>${p.jumlah.toLocaleString('id-ID')} Shards${p.bonus?' <em>+'+p.bonus.toLocaleString('id-ID')+' bonus</em>':''}</p>
       <p>Shards masuk ke wallet di dalam game dan bisa digunakan untuk membeli item serta upgrade di MawiSMP.</p>`;
@@ -203,10 +240,10 @@ function info(p) {
     <h3>Paket key</h3>${keyChoices(p).map(n=>`<p>${n} key · ${rp(quote(p,n).total)}</p>`).join('')}
     ${p.bonus.map(([n,b])=>`<p><em>Mulai ${n} key, bonus ${b} key</em></p>`).join('')}`;
   }
-  popup(p.nama,`<div class="product-info">${body}
+  popup(from?'Upgrade '+find(from).nama+' ke '+p.nama:p.nama,`<div class="product-info">${body}
     <div class="purchase">
-      ${price(p,quote(p))}
-      <div class="actions">${buttons(p)}</div>
+      ${price(p,quote(p,quantityStep(p),from))}
+      ${from?'<button class="btn wide" data-action="close">Kembali ke keranjang</button>':`<div class="actions">${buttons(p)}</div>`}
     </div>
   </div>`);
 }
@@ -283,7 +320,7 @@ function assessRank(row, result) {
   if(c.from && result.permanent===false)
     return {blocked:true,message:status('Upgrade hanya untuk rank permanen.')};
   if(source>=0 && !p.hari && !c.from && result.permanent!==false)
-    return {offer:result.id,manual:true,message:status('Cek pilihan upgrade sebelum membayar.')};
+    return {offer:result.id,manual:true,message:status('Pilih upgrade untuk membayar selisih harga dan menerima selisih bonus.')};
   if(c.from && result.permanent==null)
     return {manual:true,message:status('Admin perlu memastikan rank asal permanen.')};
   return result;
@@ -300,7 +337,7 @@ function prepareRankChecks(rows,form) {
   const checks=rows.flatMap((row,i)=>row.p.type==='ranks'?[{
     row,person:row.c.gift||user,output:form.closest('.checkout').querySelector('#rank-'+i),i
   }]:[]);
-  const rankKey=(person,p)=>recipientKey(person)+'/'+(p.rank||p.id);
+  const rankKeys=(person,p)=>[p.rank||p.id,...(p.flash?[]:['permanen'])].map(k=>recipientKey(person)+'/'+k);
   const seen=new Set();
   function show(check,result) {
     const {person,output,i}=check;
@@ -333,12 +370,12 @@ function prepareRankChecks(rows,form) {
     seen.clear();
     const tasks=[];
     for(const check of checks) {
-      const key=rankKey(check.person,check.row.p);
-      if(seen.has(key)) {
-        show(check,{blocked:true,message:'Rank ini sudah ada untuk penerima yang sama.'});
+      const keys=rankKeys(check.person,check.row.p);
+      if(keys.some(key=>seen.has(key))) {
+        show(check,{blocked:true,message:'Pilih satu rank permanen per penerima agar bonus tidak dihitung dua kali.'});
         continue;
       }
-      seen.add(key);
+      keys.forEach(key=>seen.add(key));
       const result=rankLookup(check.person);
       const apply=value=>show(check,assessRank(check.row,value));
       if(result instanceof Promise) tasks.push(result.then(apply));
@@ -394,7 +431,7 @@ function orderForm(p,mode) {
       return;
     }
     const q=quote(p,quantity(),from());
-    $('#quote').innerHTML=price(p,q)+(q.bonus?`<em>+ ${q.bonus} bonus · Total ${quantity()+q.bonus} key</em>`:'');
+    $('#quote').innerHTML=price(p,q)+rewardSection(q,from())+(q.bonus?`<em>+ ${q.bonus} bonus · Total ${quantity()+q.bonus} key</em>`:'');
   };
   form.oninput();
   form.onsubmit=e=>{
@@ -413,8 +450,12 @@ function add(p,qty=1,from='',gift=null) {
   }
   if(p.type==='ranks') {
     const address = person => person ? recipientKey(person) : 'self';
-    const duplicate=cart.some(c=>(find(c.id)?.rank||c.id)===(p.rank||p.id) && address(c.gift||user)===address(gift||user));
-    if(duplicate) {tell('Rank ini sudah ada untuk penerima yang sama. Hapus dulu untuk menggantinya.');return;}
+    const duplicate=cart.some(c=>{
+      const other=find(c.id);
+      return other?.type==='ranks' && address(c.gift||user)===address(gift||user) &&
+        ((!p.flash && !other.flash) || (other.rank||other.id)===(p.rank||p.id));
+    });
+    if(duplicate) {tell('Sudah ada rank untuk penerima ini. Hapus dulu di keranjang untuk menggantinya.');return;}
   }
   const item=cart.find(c=>c.id===p.id && JSON.stringify(c.gift)===JSON.stringify(gift) && c.from===from);
   if(item && item.qty+qty>999) {tell('Maksimal '+(999-999%quantityStep(p))+' per produk.');return;}
@@ -446,9 +487,9 @@ function drawCart(){
   const {rows,total,subtotal}=summarize();
   $('main').innerHTML=`<section class="box checkout">
     <h2>Checkout <em>${rp(total)}</em></h2>
-    ${rows.length?rows.map(({p,c,q,title,detail},i)=>`<article class="line">
+    ${rows.length?rows.map(({p,c,q,title,detail},i)=>`<article class="line" data-row="${i}">
       <h3>${esc(title)}</h3>${detail?`<p>${esc(detail.replace(/^ · /,''))}</p>`:''}
-      ${price(p,q)}${p.type==='ranks'?`<p id="rank-${i}" class="rank-status" role="status">${user?'Mengecek rank…':'Login untuk mengecek rank penerima.'}</p>`:stepper(p,c.qty,i)}
+      ${price(p,q)}${rewardSection(q,c.from)}${p.type==='ranks'?`<p id="rank-${i}" class="rank-status" role="status">${user?'Mengecek rank…':'Login untuk mengecek rank penerima.'}</p>`:stepper(p,c.qty,i)}
       <div class="actions">${action('info','info','Info '+p.nama,p.id)}${action('remove','trash','Hapus '+p.nama,i,'red')}</div>
     </article>`).join(''):'<p>Keranjang masih kosong.</p>'}
     ${rows.length?`<div class="summary">Subtotal <b>${rp(subtotal)}</b>Diskon <b>−${rp(subtotal-total)}</b>Total <em>${rp(total)}</em></div>`:''}
@@ -472,7 +513,14 @@ function drawCart(){
     const status=checks instanceof Promise?await checks:checks;
     if(!form.isConnected || route!=='cart' || status.blocked || !form.checkValidity()) return;
     if(stateKey(Date.now())!==lastState) {tick();return;}
-    const lines=rows.map(r=>'• '+r.title+' ×'+r.c.qty+r.detail+' — '+rp(r.q.total));
+    const lines=rows.map(({p,c,q,title,detail})=>{
+      const item='• '+title+' ×'+c.qty+detail+' — '+rp(q.total);
+      if(p.flash && !q.rewards.length) return item+'\n  Mohon konfirmasi bonus promo '+p.hari+' hari.';
+      if(!q.rewards.length) return item;
+      const benefits=c.from?'Selisih bonus upgrade':'Bonus pembelian';
+      return item+'\n  '+benefits+' (sekali) · '+q.rewards.map(rewardText).join(', ');
+    });
+    if(rows.some(r=>r.q.rewards.length)) lines.push('Mohon cek riwayat bonus penerima sebelum pemberian.');
     const notes=status.notes.length ? ['','Pemeriksaan rank',...status.notes] : [];
     const request=status.manual ? 'Tolong cek rank penerima dan konfirmasi harga sebelum pembayaran.' :
       'Mohon kirimkan QRIS untuk pembayaran.';
@@ -517,7 +565,8 @@ function render() {
       returnToCart=false;
     };
   } else if(route==='tutorial') $('main').innerHTML=tutorial();
-  else if(route==='rules') $('main').innerHTML=heading('Rules pembelian',rules);
+  else if(route==='rules') $('main').innerHTML=heading('Rules pembelian',rules)+
+    `<section class="box guide"><h2>Ketentuan pembelian rank</h2>${rankTermsList()}</section>`;
   else if(Object.hasOwn(categories,route)) $('main').innerHTML=listing(route);
   else $('main').innerHTML=home();
   tick();
@@ -534,8 +583,11 @@ document.addEventListener('click',async e=>{
     try { await navigator.clipboard.writeText(STORE.ip);tell('IP disalin · '+STORE.ip); }
     catch {popup('IP Server','<input aria-label="IP server" readonly value="'+esc(STORE.ip)+'">');$('dialog input').select();}
   }
-  if(act==='info') info(p);
-  if(act==='rules') popup('Rules pembelian','<p>'+rules+'</p>');
+  if(act==='info') {
+    const row=btn.closest('[data-row]');
+    info(p,row?cart[row.dataset.row].from:'');
+  }
+  if(act==='rules') popup('Rules pembelian','<p>'+rules+'</p><h3>Ketentuan pembelian rank</h3>'+rankTermsList());
   if(act==='buy'||act==='gift'||act==='upgrade') {
     if(act==='buy' && p.type!=='keys') add(p);
     else orderForm(p,act);

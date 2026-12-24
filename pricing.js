@@ -6,7 +6,7 @@ function available(period, now = Date.now()) {
 function catalog(now = Date.now()) {
   const event = STORE.event;
   const offers = event.aktif && available(event, now) ? event.promo.map(p => ({
-    ...STORE.ranks.find(r => r.id === p.rank), ...p, flash: true
+    ...STORE.ranks.find(r => r.id === p.rank), bonusBeli: null, ...p, flash: true
   })) : [];
   return [
     ...[...offers, ...STORE.ranks, STORE.custom].map(p => ({...p, type:'ranks'})),
@@ -37,6 +37,12 @@ function keyPrice(p, qty) {
   }
   return costs[qty];
 }
+function rankRewards(p, from) {
+  if(p.type!=='ranks' || !p.bonusBeli) return [];
+  const previous=from ? STORE.ranks.find(r=>r.id===from).bonusBeli : {};
+  return Object.entries(p.bonusBeli).map(([id,amount])=>[id,amount-(previous[id]||0)])
+    .filter(([,amount])=>amount>0);
+}
 function quote(p, qty=quantityStep(p), from='', now=Date.now()) {
   if(!Number.isInteger(qty) || qty<1 || qty>999 || (p.type==='ranks' && qty!==1)) throw Error('Jumlah tidak valid');
   let base = p.harga*qty, bonus = 0;
@@ -50,5 +56,5 @@ function quote(p, qty=quantityStep(p), from='', now=Date.now()) {
     bonus = p.bonus.filter(([n])=>n<=qty).sort((a,b)=>b[0]-a[0])[0]?.[1] || 0;
   }
   const pct = discount(p,now);
-  return {base, pct, total:Math.round(base*(100-pct)/100), bonus};
+  return {base, pct, total:Math.round(base*(100-pct)/100), bonus, rewards:rankRewards(p,from)};
 }

@@ -122,9 +122,10 @@ dialog .price{margin:24px 0 15px}
 .purchase .price{font-size:1.45rem;line-height:1.35;margin:0 0 20px}
 .purchase .btn,.product .actions .btn,.btn.wide:not(.secondary){background:var(--promo);color:#193f16}
 .purchase .btn{min-width:56px;height:48px}
-.modal-inner:has(.product-info){padding:clamp(26px,6vw,36px) clamp(20px,5.3vw,32px) clamp(22px,5vw,30px)}
-.modal-inner:has(.product-info) #modal-title{margin:0 35px 1.35em;font-size:clamp(1.32rem,5vw,1.55rem)}
-.modal-inner:has(.product-info) .close{top:clamp(15px,4vw,22px);right:clamp(15px,4vw,22px)}
+.modal-inner:has(.product-info){padding:0 clamp(20px,5.3vw,32px) clamp(22px,5vw,30px)}
+.modal-inner:has(.product-info) .modal-top{position:sticky;top:0;z-index:1;background:var(--dark);padding:clamp(24px,5vw,30px) 0}
+.modal-inner:has(.product-info) #modal-title{margin:0 38px;font-size:clamp(1.32rem,5vw,1.55rem)}
+.modal-inner:has(.product-info) .close{top:50%;right:0;transform:translateY(-50%)}
 .kit{width:100%;height:auto}
 select{margin:8px 0;appearance:none;background:#191919 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='m4 7 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 15px center/18px;padding-right:38px}
 .packs button{padding:0 12px;font-size:.9rem}
@@ -225,3 +226,20 @@ nav b{font-size:.8rem;top:3px;right:5px;min-width:19px}
 .rank-status .link{margin-top:8px}
 .rank-summary:empty{display:none}
 .btn:disabled{cursor:not-allowed;opacity:.65}
+
+/* Rincian rank dan selisih bonus */
+.terms-link{display:inline-block;margin-top:16px}
+.terms-list{padding-left:1.3em;text-align:left;line-height:1.6}
+.terms-list li+li{margin-top:.55em}
+.rank-terms{margin-top:26px;font-size:.95rem}
+.product-info .bonus-note,.bonus-note{font-size:.9rem;line-height:1.5;color:#bdbdbd;margin:12px 0 0}
+.playtime strong{color:#ffdc57}
+.rewards{margin-top:24px}
+.rewards h3{margin-bottom:10px}
+.line .rewards,#quote .rewards{margin:18px auto 0;text-align:left;max-width:360px}
+.line .rewards ul,#quote .rewards ul{padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 16px}
+.line .rewards strong,#quote .rewards strong{font-size:.9rem;font-weight:600}
+@media(min-width:460px){
+  .commands ul{columns:2;column-gap:2em}
+  .commands li{break-inside:avoid}
+}
