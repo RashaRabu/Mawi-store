@@ -345,16 +345,31 @@ document.addEventListener('click',async e=>{
   if(act==='logout') {user=null;save('user',null);returnToCart=false;go('home');}
 });
 document.body.style.setProperty('--wall','url("'+STORE.background+'")');
-window.addEventListener('hashchange',render);
-footer();
-render();
-setInterval(tick,1000);
-const start=performance.now();
-function loadFrame(t){
-  const progress=Math.min(1,Math.max(0,(t-start)/660));
-  $('#loader').textContent=1+Math.floor(99*progress);
-  if(progress<1) requestAnimationFrame(loadFrame);
-  else $('#loader').classList.add('done');
+const loader = $('#loader');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let loadingFrame;
+
+function loadPage() {
+  cancelAnimationFrame(loadingFrame);
+  loader.classList.remove('done');
+  loader.textContent = '1';
+  render();
+  if (reducedMotion.matches) {
+    loader.classList.add('done');
+    return;
+  }
+  let start;
+  function count(time) {
+    start ??= time;
+    const progress = Math.min(1, (time - start) / 550);
+    loader.textContent = String(1 + Math.floor(progress * 99));
+    if (progress < 1) loadingFrame = requestAnimationFrame(count);
+    else loader.classList.add('done');
+  }
+  loadingFrame = requestAnimationFrame(count);
 }
-if(matchMedia('(prefers-reduced-motion: reduce)').matches) $('#loader').remove();
-else requestAnimationFrame(loadFrame);
+
+window.addEventListener('hashchange', loadPage);
+footer();
+loadPage();
+setInterval(tick,1000);
