@@ -19,19 +19,25 @@ function discount(p, now = Date.now()) {
   return p.flash || p.harga == null || !available(d,now) ? 0 :
     Math.min(100, Math.max(0, d.semua, d[p.type], p.diskon || 0));
 }
+function quantityStep(p) {
+  return p.type==='keys' ? (p.kelipatan ?? 1) : 1;
+}
 function keyPrice(p, qty) {
+  const step = quantityStep(p);
+  if(qty % step !== 0) throw Error('Jumlah key harus kelipatan '+step);
+  if(!p.paket.length) return qty/step*p.harga;
   // Kombinasi paket termurah untuk jumlah persis yang dipilih.
   const costs = [0];
-  for(let i=1; i<=qty; i++) {
-    let cost = costs[i-1] + p.harga;
+  for(let i=step; i<=qty; i+=step) {
+    let cost = costs[i-step] + p.harga;
     for(const [amount, price] of p.paket) {
-      if(amount <= i) cost = Math.min(cost, costs[i-amount]+price);
+      if(amount <= i && amount % step === 0) cost = Math.min(cost, costs[i-amount]+price);
     }
-    costs.push(cost);
+    costs[i]=cost;
   }
   return costs[qty];
 }
-function quote(p, qty=1, from='', now=Date.now()) {
+function quote(p, qty=quantityStep(p), from='', now=Date.now()) {
   if(!Number.isInteger(qty) || qty<1 || qty>999 || (p.type==='ranks' && qty!==1)) throw Error('Jumlah tidak valid');
   let base = p.harga*qty, bonus = 0;
   if(from) {

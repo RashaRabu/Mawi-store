@@ -1,5 +1,11 @@
 // Edit file ini untuk memperbarui toko. Semua harga dalam rupiah, tanpa titik.
 // File bersifat publik. Jangan simpan kata sandi atau token di sini.
+// Satu daftar harga untuk Baldwin, Nemesis dan Primus.
+const hargaKeyReguler = {
+  harga: 5000,
+  paket: [[2,10000],[4,15000],[10,30000],[30,80000]]
+};
+
 const STORE = {
   whatsapp: '628892910155',
   ip: 'mawi.my.id',
@@ -72,10 +78,15 @@ const STORE = {
   // Duplikat baris untuk crate baru. Gunakan id unik. Paket = [jumlah, harga total].
   // Bonus = [minimal jumlah, key gratis]. Hanya ambang tertinggi yang berlaku.
   // Contoh bonus: [[5,1],[10,3]]. Biarkan [] jika belum ada bonus.
+  // Harga berlaku untuk satu kelipatan. Spawner dijual per 2 key.
   keys: [
-    { id: 'primus', nama: 'Primus', harga: 5000, diskon: 0, terjual: 0, warna: '#ffba47', foto: '',
-      paket: [[2,10000],[4,15000],[10,30000],[30,80000]], bonus: [] },
-    { id: 'nemesis', nama: 'Nemesis', harga: 5000, diskon: 0, terjual: 0, warna: '#f46168', foto: '',
-      paket: [[2,10000],[4,15000],[10,30000],[30,80000]], bonus: [] }
+    { id: 'baldwin', nama: 'Baldwin', ...hargaKeyReguler, warna: '#75d9ff',
+      diskon: 0, terjual: 0, foto: '', bonus: [] },
+    { id: 'nemesis', nama: 'Nemesis', ...hargaKeyReguler, warna: '#f46168',
+      diskon: 0, terjual: 0, foto: '', bonus: [] },
+    { id: 'primus', nama: 'Primus', ...hargaKeyReguler, warna: '#ffba47',
+      diskon: 0, terjual: 0, foto: '', bonus: [] },
+    { id: 'spawner', nama: 'Spawner', kelipatan: 2, harga: 5000, paket: [], warna: '#bd91ff',
+      diskon: 0, terjual: 0, foto: '', bonus: [] }
   ]
 };

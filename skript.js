@@ -118,6 +118,18 @@ function price(p,q) {
   return `<strong class="price">${q.pct?`<s>${rp(q.base)}</s> `:''}${rp(q.total)}</strong>`;
 }
 const buttons=p=>action('buy','cart','Beli '+p.nama,p.id)+action('gift','gift','Gift '+p.nama,p.id);
+function keyChoices(p) {
+  const step=quantityStep(p);
+  return p.paket.length ? p.paket.map(([n])=>n) : [1,2,3,5].map(n=>n*step);
+}
+function productMeta(p) {
+  if(p.type==='ranks') return p.hari ? p.hari+' hari' : p.durasi||'Permanen';
+  if(p.type==='keys') {
+    const count=quantityStep(p);
+    return count===1 ? 'Per key · Pilih jumlah' : 'Per '+count+' key · Pilih jumlah';
+  }
+  return p.bonus ? 'Termasuk bonus '+p.bonus.toLocaleString('id-ID') : 'Top up';
+}
 function listing(type) {
   const best = Math.max(...products.map(p=>p.terjual));
   return heading(...categories[type])+`<section class="grid products">${products.filter(p=>p.type===type).map(p=>{
@@ -127,7 +139,7 @@ function listing(type) {
       <div class="ribbons">${best>0 && p.terjual===best?'<small>Paling banyak di beli</small>':''}${p.flash?'<small>Flash Sale</small>':q.pct?`<small>−${q.pct}%</small>`:''}</div>
       <button class="art" data-action="info" data-id="${p.id}" aria-label="Lihat ${esc(p.nama)}">${productArt(p)}</button>
       <h2>${esc(p.nama)}</h2>
-      <span class="meta">${p.type==='ranks'?p.hari?p.hari+' hari':p.durasi||'Permanen':p.type==='keys'?'Per key · Pilih jumlah':p.bonus?'Termasuk bonus '+p.bonus.toLocaleString('id-ID'):'Top up'}</span>
+      <span class="meta">${esc(productMeta(p))}</span>
       ${price(p,q)}
       <div class="actions">${action('info','info','Info '+p.nama,p.id)}${buttons(p)}</div>
       ${upgrade?`<button class="link" data-action="upgrade" data-id="${p.id}">${icon('swap')} Upgrade rank</button>`:''}
@@ -188,7 +200,7 @@ function info(p) {
       <p>Shards masuk ke wallet di dalam game dan bisa digunakan untuk membeli item serta upgrade di MawiSMP.</p>`;
   } else {
     body=`<p>Gunakan key ini untuk membuka crate ${esc(p.nama.replace(/ Key$/,''))} di MawiSMP.</p>
-    <h3>Paket key</h3>${p.paket.map(([n,price])=>`<p>${n} key · ${rp(price)}</p>`).join('')}
+    <h3>Paket key</h3>${keyChoices(p).map(n=>`<p>${n} key · ${rp(quote(p,n).total)}</p>`).join('')}
     ${p.bonus.map(([n,b])=>`<p><em>Mulai ${n} key, bonus ${b} key</em></p>`).join('')}`;
   }
   popup(p.nama,`<div class="product-info">${body}
@@ -347,9 +359,10 @@ function account() {
     <form id="login">${personFields(user)}<button class="btn wide">${user?'Simpan':'Login'}</button></form>
     ${user?'<button class="link" data-action="logout">Logout</button>':''}</section>`;
 }
-function stepper(qty,index='') {
+function stepper(p,qty=quantityStep(p),index='') {
+  const step=quantityStep(p);
   return `<div class="stepper" data-index="${index}"><button type="button" data-action="minus" aria-label="Kurangi jumlah">−</button>
-   <input aria-label="Jumlah" name="qty" type="number" inputmode="numeric" min="1" max="999" required value="${qty}" ${index!==''?'readonly':''}>
+   <input aria-label="Jumlah" name="qty" type="number" inputmode="numeric" min="${step}" step="${step}" max="${999-999%step}" required value="${qty}" ${index!==''?'readonly':''}>
    <button type="button" data-action="plus" aria-label="Tambah jumlah">+</button></div>`;
 }
 function orderForm(p,mode) {
@@ -359,9 +372,10 @@ function orderForm(p,mode) {
   popup((gifting?'Gift · ':'')+label(p),`<form id="order">
     ${gifting?'<h3>Nickname penerima</h3>'+personFields():''}
     ${canUpgrade?`<label>Pilihan rank<select name="from"><option value="">Beli rank baru</option>${before.map(r=>`<option value="${r.id}">Upgrade dari ${esc(r.nama)}</option>`).join('')}</select></label><p class="hint"></p>`:''}
-    ${p.type==='keys'?`<div class="packs">${p.paket.map(([n])=>`<button type="button" data-action="pack" data-id="${n}">${n} keys</button>`).join('')}</div>
+    ${quantityStep(p)>1?`<p>${quantityStep(p)} key seharga ${rp(quote(p).total)}. Pilih kelipatan ${quantityStep(p)}.</p>`:''}
+    ${p.type==='keys'?`<div class="packs">${keyChoices(p).map(n=>`<button type="button" data-action="pack" data-id="${n}">${n} keys</button>`).join('')}</div>
       ${p.bonus.map(([n,b])=>`<p>Mulai ${n} key, bonus ${b} key</p>`).join('')}`:''}
-    ${p.type!=='ranks'?stepper(1):''}<div id="quote"></div>
+    ${p.type!=='ranks'?stepper(p):''}<div id="quote"></div>
     <button class="btn wide">${p.harga==null?'Konsultasi via WhatsApp':'Masukkan ke keranjang'}</button>
     </form>`);
   const form=$('#order');
@@ -374,7 +388,11 @@ function orderForm(p,mode) {
   form.oninput=()=>{
     if(form.elements.from) $('.hint').textContent=from()?'Harga upgrade berlaku setelah rank permanen dikonfirmasi.':mode==='upgrade'?'Pilih rank permanen yang sekarang kamu miliki.':'';
     if(mode==='upgrade' && !from()) {$('#quote').textContent='';return;}
-    if(form.elements.qty && !form.elements.qty.validity.valid) {$('#quote').textContent='Pilih 1–999';return;}
+    const input=form.elements.qty;
+    if(input && !input.validity.valid) {
+      $('#quote').textContent=quantityStep(p)>1?`Pilih kelipatan ${input.step} dari ${input.min} sampai ${input.max}.`:'Pilih 1–999';
+      return;
+    }
     const q=quote(p,quantity(),from());
     $('#quote').innerHTML=price(p,q)+(q.bonus?`<em>+ ${q.bonus} bonus · Total ${quantity()+q.bonus} key</em>`:'');
   };
@@ -399,7 +417,7 @@ function add(p,qty=1,from='',gift=null) {
     if(duplicate) {tell('Rank ini sudah ada untuk penerima yang sama. Hapus dulu untuk menggantinya.');return;}
   }
   const item=cart.find(c=>c.id===p.id && JSON.stringify(c.gift)===JSON.stringify(gift) && c.from===from);
-  if(item && item.qty+qty>999) {tell('Maksimal 999 per produk.');return;}
+  if(item && item.qty+qty>999) {tell('Maksimal '+(999-999%quantityStep(p))+' per produk.');return;}
   if(item) item.qty+=qty;
   else cart.push({id:p.id,qty,from,gift});
   modal.close();
@@ -430,7 +448,7 @@ function drawCart(){
     <h2>Checkout <em>${rp(total)}</em></h2>
     ${rows.length?rows.map(({p,c,q,title,detail},i)=>`<article class="line">
       <h3>${esc(title)}</h3>${detail?`<p>${esc(detail.replace(/^ · /,''))}</p>`:''}
-      ${price(p,q)}${p.type==='ranks'?`<p id="rank-${i}" class="rank-status" role="status">${user?'Mengecek rank…':'Login untuk mengecek rank penerima.'}</p>`:stepper(c.qty,i)}
+      ${price(p,q)}${p.type==='ranks'?`<p id="rank-${i}" class="rank-status" role="status">${user?'Mengecek rank…':'Login untuk mengecek rank penerima.'}</p>`:stepper(p,c.qty,i)}
       <div class="actions">${action('info','info','Info '+p.nama,p.id)}${action('remove','trash','Hapus '+p.nama,i,'red')}</div>
     </article>`).join(''):'<p>Keranjang masih kosong.</p>'}
     ${rows.length?`<div class="summary">Subtotal <b>${rp(subtotal)}</b>Diskon <b>−${rp(subtotal-total)}</b>Total <em>${rp(total)}</em></div>`:''}
@@ -529,7 +547,10 @@ document.addEventListener('click',async e=>{
   if(act==='minus'||act==='plus') {
     const group=btn.closest('.stepper'),index=group.dataset.index;
     const input=group.querySelector('input');
-    const value=Math.min(999,Math.max(1,Math.floor(Number(input.value))+(act==='plus'?1:-1)));
+    const step=Number(input.step);
+    const count=Number(input.value)/step;
+    const next=act==='plus'?Math.floor(count)+1:Math.ceil(count)-1;
+    const value=Math.min(Number(input.max),Math.max(step,next*step));
     if(index==='') {input.value=value;$('#order').oninput();}
     else {cart[index].qty=value;sync();drawCart();}
   }
