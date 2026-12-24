@@ -15,8 +15,12 @@ Edit [config.js](config.js), simpan, lalu publikasikan ulang ke hosting yang dig
 - **Foto** — Unggah file ke folder `assets` dan masukkan lokasi relatif di `covers` (banner 16:9), `foto` (produk), `kit` (isi kit), `footerLogo`, `logo` atau `background`. Gunakan nama file persis, termasuk huruf besar dan kecil. Contoh `kit: 'assets/kit-crocs.png', cooldown: 7` untuk tujuh hari. Nilai null menampilkan “Belum ditentukan”.
 - **Shards** — Harga berlaku untuk satu paket berisi jumlah dasar ditambah bonus.
 
+## Cek rank
+
+Ikuti [panduan MawiStat](setup-mawistat/README.md) untuk menghubungkan toko ke data grup LuckPerms. Web tetap dapat digunakan tanpa API dengan konfirmasi admin lewat WhatsApp.
+
 ## Pemrosesan pesanan
 
-Login hanya menyimpan nickname dan edisi di browser. Pilih Logout di perangkat bersama. Keranjang tetap tersimpan sampai item dihapus. Tombol checkout menyiapkan pesan WhatsApp yang dikirim pembeli. Konfirmasi nominal, promo, rank lama, penerima dan pembayaran di sisi admin sebelum menyerahkan produk. Isi pesan dapat diedit. Situs tidak terhubung ke autentikasi Minecraft, server game atau layanan pembayaran.
+Login hanya menyimpan nickname dan edisi di browser. Pilih Logout di perangkat bersama. Keranjang tetap tersimpan sampai item dihapus. Tombol checkout menyiapkan pesan WhatsApp yang dikirim pembeli. Konfirmasi nominal, promo, rank lama, penerima dan pembayaran di sisi admin sebelum menyerahkan produk. Isi pesan dapat diedit. Pemeriksaan rank tidak melakukan autentikasi Minecraft atau memverifikasi pembayaran.
 
 Data awal, logo katak, wallpaper dan gambar shards berasal dari Website-server milik RashaRabu. Ilustrasi kategori sementara mengikuti referensi. Font Poppins menggunakan SIL Open Font License di assets/OFL.txt.

@@ -3,6 +3,14 @@
 const STORE = {
   whatsapp: '628892910155',
   ip: 'mawi.my.id',
+  // URL publik API MawiStat, misalnya https://stats.example.org/api/stats.
+  // Kosong = minta admin memeriksa rank di WhatsApp sebelum pembayaran.
+  // Isi prefixBedrock sesuai Floodgate, misalnya '.'. null = belum diketahui.
+  rankCheck: {
+    url: '', prefixBedrock: null, tanpaRank: ['default'],
+    // Alias nama grup LuckPerms ke id rank. Contoh { vip: 'nike' }.
+    grup: {}, usiaMaksimalMenit: 30
+  },
   discord: 'https://discord.gg/YqySJJdHNE',
   channel: 'https://whatsapp.com/channel/0029Vb8rqxECxoAzdPUHIM1Q',
   vote: 'https://minecraft-mp.com/server/363944/vote/',
