@@ -29,4 +29,4 @@ Ikuti [panduan MawiStat](setup-mawistat/README.md) untuk menghubungkan toko ke d
 
 Login hanya menyimpan nickname dan edisi di browser. Pilih Logout di perangkat bersama. Keranjang tetap tersimpan sampai item dihapus. Tombol checkout menyiapkan pesan WhatsApp yang dikirim pembeli. Konfirmasi nominal, promo, rank lama, penerima dan pembayaran di sisi admin sebelum menyerahkan produk. Isi pesan dapat diedit. Pemeriksaan rank tidak melakukan autentikasi Minecraft atau memverifikasi pembayaran.
 
-Data awal, logo katak, wallpaper dan gambar shards berasal dari Website-server milik RashaRabu. Ilustrasi kategori sementara mengikuti referensi. Font Poppins menggunakan SIL Open Font License di assets/OFL.txt.
+Empat banner kategori dan latar gua es di folder `galery` adalah versi WebP 1280 × 720 yang digelapkan dari referensi MawiSMP. Atur lokasinya di `covers` dan `background` di `config.js`. Data awal, logo katak dan gambar produk shards berasal dari Website-server milik RashaRabu. Font Poppins menggunakan SIL Open Font License di assets/OFL.txt.

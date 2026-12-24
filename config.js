@@ -21,10 +21,15 @@ const STORE = {
   channel: 'https://whatsapp.com/channel/0029Vb8rqxECxoAzdPUHIM1Q',
   vote: 'https://minecraft-mp.com/server/363944/vote/',
   logo: 'assets/frog.jpg',
-  background: 'assets/winter.png',
+  background: 'galery/background.webp',
   footerLogo: '', // misalnya 'assets/mawismp.png'
   // Ganti salah satu dengan lokasi foto 16:9. Kosong = ilustrasi bawaan.
-  covers: { ranks: '', shards: '', keys: '', leaderboard: '' },
+  covers: {
+    ranks: 'galery/ranks.webp',
+    shards: 'galery/shards.webp',
+    keys: 'galery/keys.webp',
+    leaderboard: 'galery/leaderboard.webp'
+  },
 
   // Potongan terbesar yang berlaku menang. Contoh Nike 30, ranks 20, semua 10 = 30%.
   // Angka 0 mematikan diskon. Tanggal kosong berarti tidak ada batas waktu.
