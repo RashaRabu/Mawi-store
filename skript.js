@@ -139,16 +139,50 @@ function popup(title,body) {
   if(!modal.open) modal.showModal();
   modal.scrollTop=0;
 }
+function benefitList(title, items, variant='') {
+  if (!items.length) return '';
+  return `<section class="benefits ${variant}">
+    <h3>${title}</h3>
+    <ul>${items.map(item=>`<li>${item}</li>`).join('')}</ul>
+  </section>`;
+}
+
+function rankDetails(p) {
+  const index=STORE.ranks.findIndex(r=>r.id===(p.rank||p.id));
+  const tiers=index<0 ? [p] : STORE.ranks.slice(0,index+1);
+  const collect=field=>[...new Set(tiers.flatMap(tier=>tier[field]||[]))];
+  const duration=p.hari ? `selama <strong>${esc(p.hari)} hari</strong>` : 'secara permanen';
+  const intro=index<0 ? `Durasi rank · ${esc(p.durasi)}` :
+    `Rank ini memberi kamu akses ke fitur berikut ${duration}.`;
+  const features=[];
+  if (p.limit) {
+    const [auction,home,order]=p.limit;
+    features.push(`Buat hingga <strong>${esc(home)} Homes</strong>`,
+      `Pasang hingga <strong>${esc(auction)} item di Auction</strong>`,
+      `Buat hingga <strong>${esc(order)} Orders</strong>`);
+  }
+  for(const text of collect('fitur')) {
+    features.push(esc(text).replace(/\b(FastBuy|FastSell)\b/g,'<strong class="special">$1</strong>'));
+  }
+  const free=new Set(collect('bebasCooldown'));
+  const commands=collect('commands').map(cmd=>
+    `Akses <strong>${esc(cmd)}</strong>${free.has(cmd)?' <i>(tanpa cooldown)</i>':''}`);
+  const extras=collect('extras').map(text=>`<strong>${esc(text)}</strong>`);
+  if(index>=0||p.kit) {
+    const cooldown=p.cooldown==null?'Belum ditentukan':p.cooldown===0?'Tanpa cooldown':esc(p.cooldown)+' hari';
+    extras.push(`Kit <strong>${esc(p.nama)}</strong>`,`Cooldown kit · <strong>${cooldown}</strong>`);
+  }
+  return `<p class="intro">${intro}</p>
+    ${benefitList('Features',features)}
+    ${benefitList('Commands',commands)}
+    ${benefitList('Extras',extras,'extras')}
+    ${p.kit?`<img class="kit" alt="Isi kit ${esc(p.nama)}" src="${esc(p.kit)}">`:''}`;
+}
+
 function info(p) {
   let body='';
   if(p.type==='ranks') {
-    const index=STORE.ranks.findIndex(r=>r.id===(p.rank||p.id));
-    const features=index<0?p.fitur:STORE.ranks.slice(0,index+1).flatMap(r=>r.fitur);
-    body=`<h3>Fitur &amp; permission</h3>
-      ${p.limit?`<div class="limits">${['Auction','Home','Order'].map((k,i)=>`<div>${k}<b>${p.limit[i]}</b></div>`).join('')}</div>`:''}
-      <ul>${features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
-      ${index>=0||p.kit?`<h3>Kit ${esc(p.nama)}</h3>${p.kit?`<img class="kit" alt="Isi kit ${esc(p.nama)}" src="${esc(p.kit)}">`:''}
-      <p>Cooldown kit · ${p.cooldown==null?'Belum ditentukan':p.cooldown===0?'Tanpa cooldown':p.cooldown+' hari'}</p>`:''}`;
+    body=rankDetails(p);
   } else if(p.type==='shards') {
     body=`<h3>Isi paket</h3><p>${p.jumlah.toLocaleString('id-ID')} Shards${p.bonus?' <em>+'+p.bonus.toLocaleString('id-ID')+' bonus</em>':''}</p>
       <p>Shards masuk ke wallet di dalam game dan bisa digunakan untuk membeli item serta upgrade di MawiSMP.</p>`;
@@ -157,7 +191,12 @@ function info(p) {
     <h3>Paket key</h3>${p.paket.map(([n,price])=>`<p>${n} key · ${rp(price)}</p>`).join('')}
     ${p.bonus.map(([n,b])=>`<p><em>Mulai ${n} key, bonus ${b} key</em></p>`).join('')}`;
   }
-  popup(label(p),body+price(p,quote(p))+`<div class="actions">${buttons(p)}</div>`);
+  popup(p.nama,`<div class="product-info">${body}
+    <div class="purchase">
+      ${price(p,quote(p))}
+      <div class="actions">${buttons(p)}</div>
+    </div>
+  </div>`);
 }
 function personFields(profile=null) {
   return `<div class="editions">${['Java','Bedrock'].map(e=>`<label><input name="edition" type="radio" required value="${e}" ${(profile?.edition||'Java')===e?'checked':''}><span>${e}</span></label>`).join('')}</div>

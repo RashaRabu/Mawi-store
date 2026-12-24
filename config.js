@@ -28,20 +28,28 @@ const STORE = {
 
   // Isi terjual sesuai transaksi lunas. Produk dengan angka tertinggi dapat label.
   // Urutkan dari tier terendah. Fitur tiap tier ditambahkan ke fitur sebelumnya.
+  // limit = [Auction, Home, Order]. Isi commands dan extras per baris rank.
+  // bebasCooldown menambahkan catatan pada command yang sudah terbuka.
   // cooldown dalam hari. Contoh kit: 'assets/kit-nike.png', cooldown: 7.
   ranks: [
     { id: 'crocs', nama: 'Crocs', harga: 40000, diskon: 0, terjual: 0, warna: '#b8ff00',
-      limit: [14,4,14], fitur: ['Akses /craft dan /ec'], foto: '', kit: '', cooldown: null },
+      limit: [14,4,14], fitur: [], commands: ['/craft','/ec'],
+      foto: '', kit: '', cooldown: null },
     { id: 'nike', nama: 'Nike', harga: 100000, diskon: 0, terjual: 0, warna: '#ffe600',
-      limit: [20,6,20], fitur: ['Akses /hat, /trash dan /nick', 'Tanpa cooldown RTP'], foto: '', kit: '', cooldown: null },
+      limit: [20,6,20], fitur: ['Tanpa cooldown RTP'], commands: ['/hat','/trash','/nick'],
+      foto: '', kit: '', cooldown: null },
     { id: 'dior', nama: 'Dior', harga: 150000, diskon: 0, terjual: 0, warna: '#ff77b8',
-      limit: [26,8,26], fitur: ['Akses /feed', 'Tanpa cooldown /craft dan /ec'], foto: '', kit: '', cooldown: null },
+      limit: [26,8,26], fitur: [], commands: ['/feed'], bebasCooldown: ['/craft','/ec'],
+      foto: '', kit: '', cooldown: null },
     { id: 'rolex', nama: 'Rolex', harga: 200000, diskon: 0, terjual: 0, warna: '#00ff95',
-      limit: [32,14,32], fitur: ['FastBuy di Auction', 'Dapat shards saat bermain', 'Akses /heal', 'Tanpa cooldown /feed'], foto: '', kit: '', cooldown: null },
+      limit: [32,14,32], fitur: ['FastBuy di Auction'], commands: ['/heal'], bebasCooldown: ['/feed'], extras: ['Dapat shards saat bermain'],
+      foto: '', kit: '', cooldown: null },
     { id: 'gucci', nama: 'Gucci', harga: 300000, diskon: 0, terjual: 0, warna: '#ff872a',
-      limit: [38,20,38], fitur: ['FastSell di Auction', 'RTP bypass', 'Akses /repair', 'Tanpa cooldown /heal'], foto: '', kit: '', cooldown: null },
+      limit: [38,20,38], fitur: ['FastSell di Auction','RTP bypass'], commands: ['/repair'], bebasCooldown: ['/heal'],
+      foto: '', kit: '', cooldown: null },
     { id: 'mawi', nama: 'Mawi', harga: 400000, diskon: 0, terjual: 0, warna: '#00d9ff',
-      limit: [44,25,44], fitur: ['Akses semua kit', 'Bypass semua cooldown', 'Akses /ptime dan /pweather'], foto: '', kit: '', cooldown: null }
+      limit: [44,25,44], fitur: ['Bypass semua cooldown'], commands: ['/ptime','/pweather'], extras: ['Akses semua kit'],
+      foto: '', kit: '', cooldown: null }
   ],
   // Isi harga untuk menjual langsung. null = konsultasi ke admin.
   custom: { id: 'custom', nama: 'Custom', harga: null, durasi: 'Sesuai kesepakatan', diskon: 0, terjual: 0,
