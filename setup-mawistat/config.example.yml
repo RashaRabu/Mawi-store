@@ -1,0 +1,16 @@
+# Contoh untuk instalasi baru yang hanya memerlukan pemeriksaan rank.
+# Ganti URL dan kunci di panel server. Jangan unggah config yang sudah diisi.
+endpoint: 'https://GANTI-DOMAIN-WORKER/api/stats'
+api-key: 'GANTI-DENGAN-SYNC-KEY'
+rank: '%luckperms_primary_group_name%'
+money: ''
+shards: ''
+team: ''
+spawners: ''
+mysql:
+  enabled: false
+sync:
+  interval-seconds: 300
+  placeholders-per-tick: 1
+  playtime-only-seconds: 900
+  retry-seconds: 60
