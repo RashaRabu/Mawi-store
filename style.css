@@ -117,7 +117,14 @@ dialog .price{margin:24px 0 15px}
 .benefits ul{padding-left:1.55em;margin:0}
 .benefits .special{color:#ffdc57}
 .extras strong{color:#6dd5fc}
-.product-info .kit{display:block;margin-top:18px;border-radius:5px}
+.kit-command{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#191919;border-radius:6px;padding:0 4px 0 14px}
+.kit-command strong{user-select:all}
+.kit-command button{padding:10px 12px;min-height:44px;font-size:.88rem;font-weight:600}
+.kit-command button:hover{color:var(--promo)}
+.kit-status{display:block;font-size:.88rem;color:#bbb}
+.rank-kit p,.kit-status:not(:empty){margin:10px 0 0}
+.rank-kit p strong{color:#6dd5fc}
+.product-info .kit{display:block;width:100%;height:auto;margin-top:14px;border-radius:5px}
 .purchase{border-top:1px solid #303030;margin-top:clamp(24px,6vw,38px);padding-top:20px}
 .purchase .price{font-size:1.45rem;line-height:1.35;margin:0 0 20px}
 .purchase .btn,.product .actions .btn,.btn.wide:not(.secondary){background:var(--promo);color:#193f16}
@@ -126,7 +133,6 @@ dialog .price{margin:24px 0 15px}
 .modal-inner:has(.product-info) .modal-top{position:sticky;top:0;z-index:1;background:var(--dark);padding:clamp(24px,5vw,30px) 0}
 .modal-inner:has(.product-info) #modal-title{margin:0 38px;font-size:clamp(1.32rem,5vw,1.55rem)}
 .modal-inner:has(.product-info) .close{top:50%;right:0;transform:translateY(-50%)}
-.kit{width:100%;height:auto}
 select{margin:8px 0;appearance:none;background:#191919 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='m4 7 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 15px center/18px;padding-right:38px}
 .packs button{padding:0 12px;font-size:.9rem}
 .stepper{background:#151515;width:max-content;margin:15px auto;border-radius:6px;overflow:hidden}

@@ -181,6 +181,21 @@ function rewardSection(q,from='') {
   return benefitList(heading,items,'extras rewards')+
     '<p class="bonus-note">Bonus hanya diberikan satu kali. Admin akan mengecek riwayat penerima.</p>';
 }
+function kitDetails(p) {
+  const command='/Kit '+p.nama;
+  const photos=[].concat(p.kit || []).filter(Boolean);
+  return `<section class="benefits rank-kit">
+    <h3>CPVP Shulker Kit</h3>
+    <div class="kit-command">
+      <strong>${esc(command)}</strong>
+      <button type="button" data-action="copy-kit" aria-label="Salin ${esc(command)}">Salin</button>
+    </div>
+    <span class="kit-status" role="status"></span>
+    ${p.cooldownJam?`<p>Cooldown kit · <strong>${esc(p.cooldownJam)} jam</strong> (${p.cooldownJam/24} hari)</p>`:''}
+    ${p.semuaKit?'<p>Akses ke <strong>semua kit</strong></p>':''}
+    ${photos.map((src,i)=>`<img class="kit" src="${esc(src)}" alt="Isi kit ${esc(p.nama)}${photos.length>1?' ('+(i+1)+')':''}">`).join('')}
+  </section>`;
+}
 function rankDetails(p,from='') {
   const index=STORE.ranks.findIndex(r=>r.id===(p.rank||p.id));
   const tiers=STORE.ranks.slice(0,index+1);
@@ -207,18 +222,13 @@ function rankDetails(p,from='') {
   }
   const commands=collect('commands').map(cmd=>`Akses <strong>${esc(cmd)}</strong>`);
   const extras=collect('extras').map(text=>`<strong>${esc(text)}</strong>`);
-  extras.push('<strong>Exclusive CPVP Shulker Kit</strong>');
-  if(p.semuaKit) extras.push('Akses ke <strong>semua kit</strong>');
-  if(p.cooldownJam) {
-    extras.push(`Cooldown kit · <strong>${p.cooldownJam} jam</strong> (${p.cooldownJam/24} hari)`);
-  }
   const rewards=rewardSection(quote(p,1,from),from);
   return `<p class="intro">${intro}</p>
     ${benefitList('Features',features)}
     ${benefitList('Commands',commands,'commands')}
     ${commands.length?'<p class="bonus-note">Command tertentu tidak bisa digunakan saat combat.</p>':''}
     ${benefitList('Extras',extras,'extras')}
-    ${p.kit?`<img class="kit" alt="Isi kit ${esc(p.nama)}" src="${esc(p.kit)}">`:''}
+    ${kitDetails(p)}
     ${rewards || (p.flash?`<p class="bonus-note">Konfirmasi bonus pembelian rank ${esc(p.hari)} hari dengan admin.</p>`:'')}
     ${rankTermsFold()}`;
 }
@@ -567,6 +577,9 @@ function render() {
   tick();
   window.scrollTo(0,0);
 }
+modal.addEventListener('error',e=>{
+  if(e.target.matches('img.kit')) e.target.remove();
+},true);
 document.addEventListener('click',async e=>{
   if(e.target===modal) {modal.close();return;}
   const btn=e.target.closest('[data-action]');
@@ -574,6 +587,18 @@ document.addEventListener('click',async e=>{
   const {action:act,id}=btn.dataset;
   const p=find(id);
   if(act==='close') modal.close();
+  if(act==='copy-kit') {
+    const kit=btn.closest('.rank-kit');
+    const command=kit.querySelector('.kit-command strong');
+    const status=kit.querySelector('.kit-status');
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      status.textContent='Command disalin.';
+    } catch {
+      window.getSelection()?.selectAllChildren(command);
+      status.textContent='Pilih Salin di perangkatmu untuk menyalin command.';
+    }
+  }
   if(act==='copy') {
     try { await navigator.clipboard.writeText(STORE.ip);tell('IP disalin · '+STORE.ip); }
     catch {popup('IP Server','<input aria-label="IP server" readonly value="'+esc(STORE.ip)+'">');$('dialog input').select();}

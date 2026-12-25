@@ -48,7 +48,9 @@ const STORE = {
   // Isi terjual sesuai transaksi lunas. Produk dengan angka tertinggi dapat label.
   // Urutkan dari tier terendah. Commands dan fitur ditambahkan ke tier sebelumnya.
   // Limit, cooldown, dan bonus pembelian adalah total per rank.
-  // Kit: masukkan path gambar, misalnya 'assets/kit-crocs.png'.
+  // Foto di bawah /Kit <nama rank>. Kosongkan kit jika belum ada foto.
+  // Satu foto: kit: 'galery/kit/crocs.webp'
+  // Beberapa foto: kit: ['galery/kit/mawi-1.webp', 'galery/kit/mawi-2.png']
   ranks: [
     { id: 'crocs', nama: 'Crocs', harga: 20000, diskon: 0, terjual: 0, warna: '#b8ff00',
       limit: { auction: 12, order: 12, sethome: 5 },
