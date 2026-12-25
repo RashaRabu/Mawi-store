@@ -81,7 +81,7 @@ function wordmark(){
     ${line('MAWI',1,1,'url(#stripe)','#556600')}${line('SMP',4.35,9,'#fff3d6','#bbb29c')}</svg></a>`;
 }
 function footer() {
-  $('footer').innerHTML=`${STORE.footerLogo?`<img src="${esc(STORE.footerLogo)}" alt="MawiSMP">`:wordmark()}
+  $('footer').innerHTML=`${STORE.footerLogo?`<a class="wordmark" href="#home" aria-label="MawiSMP"><img src="${esc(STORE.footerLogo)}" alt="MawiSMP" width="704" height="410"></a>`:wordmark()}
    <p><strong>MawiSMP</strong> • All Rights Reserved.</p>
    <div><a href="#tutorial">Tutorial Beli</a><a href="#rules">Rules</a><a href="${STORE.vote}" target="_blank" rel="noopener">Vote</a>
    <a href="${STORE.discord}" target="_blank" rel="noopener">Discord</a><a href="${STORE.channel}" target="_blank" rel="noopener">WhatsApp</a><button data-action="copy">Copy IP</button></div>`;

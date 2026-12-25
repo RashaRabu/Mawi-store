@@ -22,7 +22,7 @@ const STORE = {
   vote: 'https://minecraft-mp.com/server/363944/vote/',
   logo: 'assets/frog.jpg',
   background: 'galery/background.webp',
-  footerLogo: '', // misalnya 'assets/mawismp.png'
+  footerLogo: 'galery/png/MawiSMP.png',
   // Ganti salah satu dengan lokasi foto 16:9. Kosong = ilustrasi bawaan.
   covers: {
     ranks: 'galery/ranks.webp',
@@ -54,45 +54,45 @@ const STORE = {
       limit: { auction: 12, order: 12, sethome: 5 },
       commands: ['/craft','/ec','/hat'],
       fitur: ['Exclusive Prefix','Exclusive Nickname Color','Exclusive Armor Trim','Purchase & Upgrade Broadcast'],
-      foto: '', kit: '', cooldownJam: 72,
+      foto: 'galery/webp/Crocs.webp', kit: '', cooldownJam: 72,
       bonusBeli: { shards: 2000, money: 500000, common: 2 } },
     { id: 'nike', nama: 'Nike', harga: 50000, diskon: 0, terjual: 0, warna: '#ffe600',
       limit: { auction: 16, order: 16, sethome: 8 },
       commands: ['/feed','/loom','/stonecutter'], fitur: [],
-      foto: '', kit: '', cooldownJam: 72,
+      foto: 'galery/webp/Nike.webp', kit: '', cooldownJam: 72,
       bonusBeli: { shards: 5000, money: 1000000, common: 4, primus: 1 } },
     { id: 'dior', nama: 'Dior', harga: 70000, diskon: 0, terjual: 0, warna: '#ff77b8',
       limit: { auction: 20, order: 20, sethome: 12 },
       commands: ['/anvil','/grindstone'], fitur: [],
-      foto: '', kit: '', cooldownJam: 72,
+      foto: 'galery/webp/Dior.webp', kit: '', cooldownJam: 72,
       bonusBeli: { shards: 7500, money: 1500000, common: 6, primus: 2, nemesis: 1 } },
     { id: 'rolex', nama: 'Rolex', harga: 100000, diskon: 0, terjual: 0, warna: '#00ff95',
       limit: { auction: 25, order: 25, sethome: 16 },
       commands: ['/smithingtable'], fitur: [],
-      foto: '', kit: '', cooldownJam: 48,
+      foto: 'galery/webp/Rolex.webp', kit: '', cooldownJam: 48,
       bonusBeli: { shards: 12000, money: 2000000, common: 8, primus: 3, nemesis: 2, baldwin: 1 } },
     { id: 'gucci', nama: 'Gucci', harga: 150000, diskon: 0, terjual: 0, warna: '#ff872a',
       limit: { auction: 35, order: 35, sethome: 20 },
       commands: ['/repair'], fitur: ['Akses Colored Chat','Exclusive Particles'],
-      foto: '', kit: '', cooldownJam: 48,
+      foto: 'galery/webp/Gucci.webp', kit: '', cooldownJam: 48,
       bonusBeli: { shards: 20000, money: 3000000, common: 10, primus: 4, nemesis: 3, baldwin: 2, spawner: 1 } },
     { id: 'mawi', nama: 'Mawi', harga: 200000, diskon: 0, terjual: 0, warna: '#00d9ff',
       limit: { auction: 50, order: 50, sethome: 30 },
       commands: ['/repair all','/back'], fitur: ['Exclusive Join Message','Exclusive Join Sound','Priority Join'],
-      foto: '', kit: '', cooldownJam: 48,
+      foto: 'galery/webp/Mawi.webp', kit: '', cooldownJam: 48,
       bonusBeli: { shards: 30000, money: 5000000, common: 15, primus: 5, nemesis: 5, baldwin: 3, spawner: 2 } },
     { id: 'custom', nama: 'Custom', harga: 300000, diskon: 0, terjual: 0, warna: '#c998ff',
       unlimited: ['/home','/ah','/order'],
       commands: ['/near'],
       fitur: ['Custom Prefix','Bisa masuk saat server dalam maintenance'],
-      shardPerMenit: 20, semuaKit: true, foto: '', kit: '' }
+      shardPerMenit: 20, semuaKit: true, foto: 'galery/webp/Custom.webp', kit: '' }
   ],
 
   shards: [
-    { id: 's400', jumlah: 400, bonus: 0, harga: 5000, diskon: 0, terjual: 0, foto: 'assets/shard400.png' },
-    { id: 's2500', jumlah: 2500, bonus: 0, harga: 25000, diskon: 0, terjual: 0, foto: 'assets/shard2500.png' },
-    { id: 's25k', jumlah: 20000, bonus: 5000, harga: 100000, diskon: 0, terjual: 0, foto: 'assets/shard25000.png' },
-    { id: 's80k', jumlah: 40000, bonus: 40000, harga: 200000, diskon: 0, terjual: 0, foto: 'assets/shard80000.png' }
+    { id: 's400', jumlah: 400, bonus: 0, harga: 5000, diskon: 0, terjual: 0, foto: 'galery/webp/Shards-400.webp' },
+    { id: 's2500', jumlah: 2500, bonus: 0, harga: 25000, diskon: 0, terjual: 0, foto: 'galery/webp/Shards-2500.webp' },
+    { id: 's25k', jumlah: 20000, bonus: 5000, harga: 100000, diskon: 0, terjual: 0, foto: 'galery/webp/Shards-25000.webp' },
+    { id: 's80k', jumlah: 40000, bonus: 40000, harga: 200000, diskon: 0, terjual: 0, foto: 'galery/webp/Shards-80000.webp' }
   ],
   // Duplikat baris untuk crate baru. Gunakan id unik. Paket = [jumlah, harga total].
   // Bonus = [minimal jumlah, key gratis]. Hanya ambang tertinggi yang berlaku.
@@ -100,12 +100,12 @@ const STORE = {
   // Harga berlaku untuk satu kelipatan. Spawner dijual per 2 key.
   keys: [
     { id: 'baldwin', nama: 'Baldwin', ...hargaKeyReguler, warna: '#75d9ff',
-      diskon: 0, terjual: 0, foto: '', bonus: [] },
+      diskon: 0, terjual: 0, foto: 'galery/webp/Key-8.webp', bonus: [] },
     { id: 'nemesis', nama: 'Nemesis', ...hargaKeyReguler, warna: '#f46168',
-      diskon: 0, terjual: 0, foto: '', bonus: [] },
+      diskon: 0, terjual: 0, foto: 'galery/webp/Key-1.webp', bonus: [] },
     { id: 'primus', nama: 'Primus', ...hargaKeyReguler, warna: '#ffba47',
-      diskon: 0, terjual: 0, foto: '', bonus: [] },
+      diskon: 0, terjual: 0, foto: 'galery/webp/Key-3.webp', bonus: [] },
     { id: 'spawner', nama: 'Spawner', kelipatan: 2, harga: 5000, paket: [], warna: '#bd91ff',
-      diskon: 0, terjual: 0, foto: '', bonus: [] }
+      diskon: 0, terjual: 0, foto: 'galery/webp/Key-6.webp', bonus: [] }
   ]
 };
