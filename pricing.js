@@ -9,7 +9,7 @@ function catalog(now = Date.now()) {
     ...STORE.ranks.find(r => r.id === p.rank), bonusBeli: null, ...p, flash: true
   })) : [];
   return [
-    ...[...offers, ...STORE.ranks, STORE.custom].map(p => ({...p, type:'ranks'})),
+    ...[...offers, ...STORE.ranks].map(p => ({...p, type:'ranks'})),
     ...STORE.shards.map(p => ({...p, type:'shards', nama:(p.jumlah+p.bonus).toLocaleString('id-ID')+' Shards'})),
     ...STORE.keys.map(p => ({...p, type:'keys', nama:p.nama+' Key'}))
   ];
@@ -39,7 +39,7 @@ function keyPrice(p, qty) {
 }
 function rankRewards(p, from) {
   if(p.type!=='ranks' || !p.bonusBeli) return [];
-  const previous=from ? STORE.ranks.find(r=>r.id===from).bonusBeli : {};
+  const previous=(from && STORE.ranks.find(r=>r.id===from).bonusBeli) || {};
   return Object.entries(p.bonusBeli).map(([id,amount])=>[id,amount-(previous[id]||0)])
     .filter(([,amount])=>amount>0);
 }

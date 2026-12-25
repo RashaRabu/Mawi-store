@@ -162,11 +162,8 @@ function benefitList(title, items, variant='') {
 const rankTerms = [
   'Upgrade rank cukup membayar selisih harga.',
   'Bonus pembelian hanya diberikan satu kali.',
-  'Saat upgrade, kamu hanya menerima selisih bonus pembelian.',
-  'Hanya kit dari rank tertinggi yang bisa diklaim.',
-  `Bonus playtime berlaku maksimal ${STORE.menitAktif} menit aktif per hari.`,
-  'Waktu AFK tidak dihitung untuk bonus playtime.',
-  'Bonus playtime antar-rank tidak ditumpuk.',
+  'Jika rank tujuan punya bonus pembelian, kamu hanya menerima selisihnya saat upgrade.',
+  'Kamu bisa klaim kit rank tertinggi yang kamu miliki. Rank Custom membuka semua kit.',
   'Command tertentu tidak bisa digunakan saat combat.',
   'Priority Join tidak menendang pemain lain.'
 ];
@@ -184,22 +181,19 @@ function rewardSection(q,from='') {
   return benefitList(heading,items,'extras rewards')+
     '<p class="bonus-note">Bonus hanya diberikan satu kali. Admin akan mengecek riwayat penerima.</p>';
 }
-function playtimeDetails(rate) {
-  if(!rate) return '';
-  return benefitList('Bonus playtime',[
-    `<strong>+${rate} ${rate===1?'Shard':'Shards'}</strong> setiap 60 detik`,
-    `<strong>+${num(rate*60)} Shards</strong> per jam`,
-    `Maksimal <strong>${num(rate*STORE.menitAktif)} Shards</strong> per hari`
-  ],'playtime')+`<p class="bonus-note">Dihitung selama ${STORE.menitAktif} menit aktif per hari. Waktu AFK tidak dihitung dan bonus antar-rank tidak ditumpuk.</p>`;
-}
 function rankDetails(p,from='') {
   const index=STORE.ranks.findIndex(r=>r.id===(p.rank||p.id));
-  const tiers=index<0 ? [p] : STORE.ranks.slice(0,index+1);
+  const tiers=STORE.ranks.slice(0,index+1);
   const collect=field=>[...new Set(tiers.flatMap(tier=>tier[field]||[]))];
   const duration=p.hari ? `selama <strong>${esc(p.hari)} hari</strong>` : 'secara permanen';
-  const intro=index<0 ? `Durasi rank · ${esc(p.durasi)}` :
-    `Rank ini memberi kamu akses ke fitur berikut ${duration}.`;
+  const intro=p.id==='custom'
+    ? 'Rank Custom berlaku <strong>permanen</strong> dan mencakup semua fitur rank sebelumnya.'
+    : `Rank ini memberi kamu akses ke fitur berikut ${duration}.`;
   const features=[];
+  if(p.unlimited?.length) {
+    features.push(`Tanpa batas · <strong>${p.unlimited.map(esc).join(', ')}</strong>`);
+  }
+  if(p.shardPerMenit) features.push(`<strong>${num(p.shardPerMenit)} Shards per menit</strong>`);
   if (p.limit) {
     const {auction,order,sethome}=p.limit;
     features.push(`Maksimal <strong>${auction} item di Auction House</strong>`,
@@ -207,14 +201,16 @@ function rankDetails(p,from='') {
       `Maksimal <strong>${sethome} Sethome</strong>`);
   }
   for(const text of collect('fitur')) {
+    if(text==='Exclusive Prefix' && p.fitur.includes('Custom Prefix')) continue;
     features.push(text==='Priority Join'?
-      '<strong class="special">Priority Join</strong> <i>(tanpa menendang pemain lain)</i>':esc(text));
+      '<strong class="special">Priority Join</strong> saat server penuh <i>(tanpa menendang pemain lain)</i>':esc(text));
   }
   const commands=collect('commands').map(cmd=>`Akses <strong>${esc(cmd)}</strong>`);
   const extras=collect('extras').map(text=>`<strong>${esc(text)}</strong>`);
-  if(index>=0) {
-    extras.push('<strong>Exclusive CPVP Shulker Kit</strong>',
-      `Cooldown kit · <strong>${p.cooldownJam} jam</strong> (${p.cooldownJam/24} hari)`);
+  extras.push('<strong>Exclusive CPVP Shulker Kit</strong>');
+  if(p.semuaKit) extras.push('Akses ke <strong>semua kit</strong>');
+  if(p.cooldownJam) {
+    extras.push(`Cooldown kit · <strong>${p.cooldownJam} jam</strong> (${p.cooldownJam/24} hari)`);
   }
   const rewards=rewardSection(quote(p,1,from),from);
   return `<p class="intro">${intro}</p>
@@ -223,7 +219,6 @@ function rankDetails(p,from='') {
     ${commands.length?'<p class="bonus-note">Command tertentu tidak bisa digunakan saat combat.</p>':''}
     ${benefitList('Extras',extras,'extras')}
     ${p.kit?`<img class="kit" alt="Isi kit ${esc(p.nama)}" src="${esc(p.kit)}">`:''}
-    ${playtimeDetails(p.shardPerMenit)}
     ${rewards || (p.flash?`<p class="bonus-note">Konfirmasi bonus pembelian rank ${esc(p.hari)} hari dengan admin.</p>`:'')}
     ${rankTermsFold()}`;
 }
@@ -320,7 +315,7 @@ function assessRank(row, result) {
   if(c.from && result.permanent===false)
     return {blocked:true,message:status('Upgrade hanya untuk rank permanen.')};
   if(source>=0 && !p.hari && !c.from && result.permanent!==false)
-    return {offer:result.id,manual:true,message:status('Pilih upgrade untuk membayar selisih harga dan menerima selisih bonus.')};
+    return {offer:result.id,manual:true,message:status('Pilih upgrade untuk membayar selisih harga.')};
   if(c.from && result.permanent==null)
     return {manual:true,message:status('Admin perlu memastikan rank asal permanen.')};
   return result;
