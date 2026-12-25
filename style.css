@@ -42,6 +42,8 @@ main{display:grid;gap:var(--gap);animation:enter .3s ease-out}
 .promo svg{width:64px;height:76px;filter:drop-shadow(0 4px 0 #141414)}
 .promo h1{font-size:clamp(1.55rem,2.4vw,2rem);font-weight:800}
 .promo strong{color:var(--promo);display:block;margin-top:5px;font-size:1rem;letter-spacing:-.01em}
+.rank-discount{display:block;color:var(--promo);margin-top:8px;text-wrap:balance}
+.promo .rank-discount+strong{font-size:.85rem;font-weight:500;color:#e0e0e0}
 .countdown{gap:15px;text-align:center;font-weight:700}
 .countdown div{width:76px;background:#303030;padding:10px 0;border-radius:7px;position:relative}
 .countdown div+div:before{content:":";position:absolute;font-size:1.5rem;left:-11px;top:21%;color:#888}

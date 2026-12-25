@@ -19,6 +19,15 @@ function discount(p, now = Date.now()) {
   return p.flash || p.harga == null || !available(d,now) ? 0 :
     Math.min(100, Math.max(0, d.semua, d[p.type], p.diskon || 0));
 }
+function rankDiscountLabel(products, now = Date.now()) {
+  const rates = products.filter(p=>p.type==='ranks' && !p.flash && !p.hari && p.harga>0)
+    .map(p=>discount(p,now));
+  const max = Math.max(0,...rates);
+  if(!max) return '';
+  return rates.every(rate=>rate===max)
+    ? `Diskon ${max}% untuk semua rank permanen`
+    : `Diskon hingga ${max}% untuk rank permanen`;
+}
 function quantityStep(p) {
   return p.type==='keys' ? (p.kelipatan ?? 1) : 1;
 }

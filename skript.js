@@ -89,10 +89,15 @@ function footer() {
 function saleBanner() {
   const flash = products.filter(p=>p.flash);
   if(!flash.length) return '';
+  const offer = rankDiscountLabel(products);
   const subtitle = flash.map(p=>p.nama+' '+rp(p.harga)).join(' • ');
   const duration = flash.every(p=>p.hari===flash[0].hari)?' · '+flash[0].hari+' HARI':'';
   return `<a href="#ranks" class="box event">
-    <div class="promo">${tree}<div><h1>${esc(STORE.event.judul)}</h1><strong>${esc(subtitle+duration)}</strong></div></div>
+    <div class="promo">${tree}<div>
+      <h1>${esc(STORE.event.judul)}</h1>
+      ${offer?`<strong class="rank-discount">${esc(offer)}</strong>`:''}
+      <strong>${esc(subtitle+duration)}</strong>
+    </div></div>
     <div class="countdown" role="timer" aria-label="Sisa waktu promo">${['Hari','Jam','Menit','Detik'].map(unit=>`<div><b>00</b><small>${unit}</small></div>`).join('')}</div>
   </a>`;
 }
@@ -109,7 +114,9 @@ function tick() {
   const times=[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60];
   document.querySelectorAll('.countdown b').forEach((el,i)=>el.textContent=String(times[i]).padStart(2,'0'));
 }
-const heading = (title,desc='')=>`<section class="box heading"><a aria-label="Kembali ke toko" href="#home">${icon('back')}</a><h1>${esc(title)}</h1>${desc?`<p>${esc(desc)}</p>`:''}</section>`;
+const heading = (title,desc='',offer='')=>`<section class="box heading"><a aria-label="Kembali ke toko" href="#home">${icon('back')}</a><h1>${esc(title)}</h1>
+  ${offer?`<strong class="rank-discount">${esc(offer)}</strong>`:''}
+  ${desc?`<p>${esc(desc)}</p>`:''}</section>`;
 function action(name, ico, text, id='',extra='') {
   return `<button type="button" class="btn ${extra}" data-action="${name}" data-id="${id}" aria-label="${esc(text)}" title="${esc(text)}">${icon(ico)}</button>`;
 }
@@ -132,7 +139,7 @@ function productMeta(p) {
 }
 function listing(type) {
   const best = Math.max(...products.map(p=>p.terjual));
-  return heading(...categories[type])+`<section class="grid products">${products.filter(p=>p.type===type).map(p=>{
+  return heading(...categories[type],type==='ranks'?rankDiscountLabel(products):'')+`<section class="grid products">${products.filter(p=>p.type===type).map(p=>{
     const q=quote(p);
     const upgrade=canUpgradeRank(p);
     return `<article class="box product">

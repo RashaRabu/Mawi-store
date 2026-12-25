@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const source = ['config.js','pricing.js'].map(f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')).join('\n');
-const {catalog, quote, STORE, canUpgradeRank}=vm.runInNewContext(source+'\n;({catalog,quote,STORE,canUpgradeRank})');
+const {catalog, quote, STORE, canUpgradeRank, rankDiscountLabel}=vm.runInNewContext(source+'\n;({catalog,quote,STORE,canUpgradeRank,rankDiscountLabel})');
 const keys=['shards','money','common','primus','nemesis','baldwin','spawner'];
 const tiers=[
   ['crocs',20000,12,5,72, [2000,500000,2,0,0,0,0]],
@@ -13,7 +13,23 @@ const tiers=[
   ['gucci',150000,35,20,48, [20000,3000000,10,4,3,2,1]],
   ['mawi',200000,50,30,48, [30000,5000000,15,5,5,3,2]]
 ];
-const all=catalog(Date.parse('2026-12-24T12:00:00+07:00'));
+const christmas=Date.parse('2026-12-24T12:00:00+07:00');
+const sale=catalog(christmas);
+assert.equal(rankDiscountLabel(sale,christmas),'Diskon 20% untuk semua rank permanen');
+for(const p of sale) {
+  const pct=p.type==='ranks' && !p.flash ? 20 : 0;
+  const q=quote(p,undefined,'',christmas);
+  assert.equal(q.pct,pct);
+  assert.equal(q.total,Math.round(q.base*(100-pct)/100));
+}
+const mixed=sale.map(p=>p.id==='crocs'?{...p,diskon:35}:p);
+assert.equal(rankDiscountLabel(mixed,christmas),'Diskon hingga 35% untuk rank permanen');
+STORE.diskon.selesai=new Date(christmas).toISOString();
+assert.equal(rankDiscountLabel(sale,christmas),'');
+STORE.diskon.selesai='';
+// Uji harga dasar dan upgrade tanpa potongan di salinan katalog pengujian.
+const all=sale.map(p=>({...p,diskon:0}));
+assert.equal(rankDiscountLabel(all,christmas),'');
 const get=id=>all.find(p=>p.id===id);
 const rewards=q=>keys.map(key=>Object.fromEntries(q.rewards)[key]||0);
 assert.equal(all.filter(p=>p.id==='custom').length,1);
@@ -58,4 +74,4 @@ for(const [id,price] of [['gucci30',50000],['mawi30',60000]]) {
   assert.throws(()=>quote(get(id),1,'crocs'));
 }
 assert.equal(quote(get('custom')).rewards.length,0);
-console.log('Upgrades disabled by default. Regular prices, promos and 21 opt-in upgrades passed.');
+console.log('Christmas discount and banner labels passed. Upgrades disabled by default. Regular prices, promos and 21 opt-in upgrades passed.');
