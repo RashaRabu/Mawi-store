@@ -37,6 +37,9 @@ function keyPrice(p, qty) {
   }
   return costs[qty];
 }
+function canUpgradeRank(p) {
+  return STORE.upgradeRank === true && p.type==='ranks' && STORE.ranks.findIndex(r=>r.id===p.id)>0;
+}
 function rankRewards(p, from) {
   if(p.type!=='ranks' || !p.bonusBeli) return [];
   const previous=(from && STORE.ranks.find(r=>r.id===from).bonusBeli) || {};
@@ -47,6 +50,8 @@ function quote(p, qty=quantityStep(p), from='', now=Date.now()) {
   if(!Number.isInteger(qty) || qty<1 || qty>999 || (p.type==='ranks' && qty!==1)) throw Error('Jumlah tidak valid');
   let base = p.harga*qty, bonus = 0;
   if(from) {
+    // Pesanan lama tidak boleh berubah menjadi pembelian baru dengan harga penuh.
+    if(!canUpgradeRank(p)) throw Error('Pilihan rank tidak tersedia');
     const ranks = STORE.ranks.map(r=>r.id);
     if(!ranks.includes(from) || ranks.indexOf(from)>=ranks.indexOf(p.id)) throw Error('Upgrade tidak valid');
     base -= STORE.ranks.find(r=>r.id===from).harga;

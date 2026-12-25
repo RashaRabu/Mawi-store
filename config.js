@@ -9,6 +9,8 @@ const hargaKeyReguler = {
 const STORE = {
   whatsapp: '628892910155',
   ip: 'mawi.my.id',
+  // Aktifkan lagi setelah pengecekan rank di MawiStat siap.
+  upgradeRank: false,
   // URL publik API MawiStat, misalnya https://stats.example.org/api/stats.
   // Kosong = minta admin memeriksa rank di WhatsApp sebelum pembayaran.
   // Isi prefixBedrock sesuai Floodgate, misalnya '.'. null = belum diketahui.
@@ -55,7 +57,7 @@ const STORE = {
     { id: 'crocs', nama: 'Crocs', harga: 20000, diskon: 0, terjual: 0, warna: '#b8ff00',
       limit: { auction: 12, order: 12, sethome: 5 },
       commands: ['/craft','/ec','/hat'],
-      fitur: ['Exclusive Prefix','Exclusive Nickname Color','Exclusive Armor Trim','Purchase & Upgrade Broadcast'],
+      fitur: ['Exclusive Prefix','Exclusive Nickname Color','Exclusive Armor Trim','Purchase Broadcast'],
       foto: 'galery/webp/Crocs.webp', kit: '', cooldownJam: 72,
       bonusBeli: { shards: 2000, money: 500000, common: 2 } },
     { id: 'nike', nama: 'Nike', harga: 50000, diskon: 0, terjual: 0, warna: '#ffe600',

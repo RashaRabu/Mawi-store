@@ -134,7 +134,7 @@ function listing(type) {
   const best = Math.max(...products.map(p=>p.terjual));
   return heading(...categories[type])+`<section class="grid products">${products.filter(p=>p.type===type).map(p=>{
     const q=quote(p);
-    const upgrade=STORE.ranks.findIndex(r=>r.id===p.id)>0;
+    const upgrade=canUpgradeRank(p);
     return `<article class="box product">
       <div class="ribbons">${best>0 && p.terjual===best?'<small>Paling banyak di beli</small>':''}${p.flash?'<small>Flash Sale</small>':q.pct?`<small>−${q.pct}%</small>`:''}</div>
       <button class="art" data-action="info" data-id="${p.id}" aria-label="Lihat ${esc(p.nama)}">${productArt(p)}</button>
@@ -160,9 +160,11 @@ function benefitList(title, items, variant='') {
 }
 
 const rankTerms = [
-  'Upgrade rank cukup membayar selisih harga.',
+  ...(STORE.upgradeRank ? [
+    'Upgrade rank cukup membayar selisih harga.',
+    'Jika rank tujuan punya bonus pembelian, kamu hanya menerima selisihnya saat upgrade.'
+  ] : []),
   'Bonus pembelian hanya diberikan satu kali.',
-  'Jika rank tujuan punya bonus pembelian, kamu hanya menerima selisihnya saat upgrade.',
   'Kamu bisa klaim kit rank tertinggi yang kamu miliki. Rank Custom membuka semua kit.',
   'Command tertentu tidak bisa digunakan saat combat.',
   'Priority Join tidak menendang pemain lain.'
@@ -310,6 +312,7 @@ async function fetchRank(name, edition, cfg) {
 }
 function assessRank(row, result) {
   const {p,c}=row;
+  if(c.from && !canUpgradeRank(p)) return {blocked:true,message:'Pilihan rank ini tidak tersedia lagi.'};
   if(result.manual) return result;
   const source=rankTier(result.id), target=rankTier(p.rank||p.id);
   const status=msg=>result.message+' '+msg;
@@ -324,7 +327,7 @@ function assessRank(row, result) {
     return {blocked:true,message:status('Rank asal upgrade tidak sesuai.')};
   if(c.from && result.permanent===false)
     return {blocked:true,message:status('Upgrade hanya untuk rank permanen.')};
-  if(source>=0 && !p.hari && !c.from && result.permanent!==false)
+  if(source>=0 && !p.hari && !c.from && result.permanent!==false && canUpgradeRank(p))
     return {offer:result.id,manual:true,message:status('Pilih upgrade untuk membayar selisih harga.')};
   if(c.from && result.permanent==null)
     return {manual:true,message:status('Admin perlu memastikan rank asal permanen.')};
@@ -348,7 +351,7 @@ function prepareRankChecks(rows,form) {
     const {person,output,i}=check;
     output.classList.toggle('blocked',!!result.blocked);
     output.textContent=displayUser(person)+' · '+result.message;
-    if(result.offer) {
+    if(result.offer && canUpgradeRank(check.row.p)) {
       const btn=document.createElement('button');
       btn.type='button';
       btn.className='link';
@@ -410,7 +413,8 @@ function stepper(p,qty=quantityStep(p),index='') {
 function orderForm(p,mode) {
   const gifting=mode==='gift';
   const before=STORE.ranks.slice(0,STORE.ranks.findIndex(r=>r.id===p.id));
-  const canUpgrade=STORE.ranks.findIndex(r=>r.id===p.id)>0;
+  const canUpgrade=canUpgradeRank(p);
+  if(mode==='upgrade' && !canUpgrade) return;
   popup((gifting?'Gift · ':'')+label(p),`<form id="order">
     ${gifting?'<h3>Nickname penerima</h3>'+personFields():''}
     ${canUpgrade?`<label>Pilihan rank<select name="from"><option value="">Beli rank baru</option>${before.map(r=>`<option value="${r.id}">Upgrade dari ${esc(r.nama)}</option>`).join('')}</select></label><p class="hint"></p>`:''}
@@ -447,6 +451,7 @@ function orderForm(p,mode) {
   };
 }
 function add(p,qty=1,from='',gift=null) {
+  if(from && !canUpgradeRank(p)) return;
   if(p.harga==null) {
     modal.close();
     const recipient=gift?' untuk '+displayUser(gift):user?' untuk '+displayUser(user):'';
@@ -535,7 +540,7 @@ function drawCart(){
 function tutorial() {
   return heading('TUTORIAL BELI')+`<section class="box guide">${[
     ['1. Login Minecraft','Buka ikon akun di kanan atas, pilih Java atau Bedrock, lalu isi nickname persis seperti di game.'],
-    ['2. Pilih produk','Buka Ranks, Shards atau Crate Keys. Tekan ikon info untuk melihat detail. Untuk upgrade, pilih rank permanen yang kamu punya. Status rank pembeli atau penerima gift muncul di keranjang.'],
+    ['2. Pilih produk','Buka Ranks, Shards atau Crate Keys. Tekan ikon info untuk melihat detail.'+(STORE.upgradeRank?' Untuk upgrade, pilih rank permanen yang kamu punya.':'')+' Status rank pembeli atau penerima gift muncul di keranjang.'],
     ['3. Masukkan ke keranjang','Gunakan ikon keranjang untuk diri sendiri atau ikon hadiah untuk player lain. Pastikan edisi dan nickname penerima gift sudah benar.'],
     ['4. Checkout lewat WhatsApp','Buka keranjang, periksa jumlah dan total harga, lalu setujui aturan pembelian. Tekan tombol WhatsApp dan kirim pesan yang sudah disiapkan. Admin akan mengecek rank sebelum memproses pembayaran.'],
     ['5. Bayar lewat QRIS','Tunggu admin mengonfirmasi harga dan mengirim QRIS. Setelah membayar, kirim bukti pembayaran di chat yang sama. Admin akan memproses pembelianmu.']

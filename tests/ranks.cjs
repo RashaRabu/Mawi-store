@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const source = ['config.js','pricing.js'].map(f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')).join('\n');
-const {catalog, quote}=vm.runInNewContext(source+'\n;({catalog,quote})');
+const {catalog, quote, STORE, canUpgradeRank}=vm.runInNewContext(source+'\n;({catalog,quote,STORE,canUpgradeRank})');
 const keys=['shards','money','common','primus','nemesis','baldwin','spawner'];
 const tiers=[
   ['crocs',20000,12,5,72, [2000,500000,2,0,0,0,0]],
@@ -19,6 +19,14 @@ const rewards=q=>keys.map(key=>Object.fromEntries(q.rewards)[key]||0);
 assert.equal(all.filter(p=>p.id==='custom').length,1);
 assert.equal(all.filter(p=>p.shardPerMenit).length,1);
 const custom=get('custom');
+assert.equal(STORE.upgradeRank,false);
+for(const p of all.filter(p=>p.type==='ranks')) {
+  assert.equal(canUpgradeRank(p),false);
+  assert.equal(quote(p).total,p.harga);
+  for(const from of STORE.ranks) assert.throws(()=>quote(p,1,from.id),/tidak tersedia/);
+}
+// Uji juga jalur saat pemilik toko mengaktifkan kembali fitur ini.
+STORE.upgradeRank=true;
 assert.equal(custom.shardPerMenit,20);
 assert.equal(custom.semuaKit,true);
 assert.equal(custom.unlimited.join(','),'/home,/ah,/order');
@@ -50,4 +58,4 @@ for(const [id,price] of [['gucci30',50000],['mawi30',60000]]) {
   assert.throws(()=>quote(get(id),1,'crocs'));
 }
 assert.equal(quote(get('custom')).rewards.length,0);
-console.log('7 ranks, 21 upgrades, invalid tiers and promos passed');
+console.log('Upgrades disabled by default. Regular prices, promos and 21 opt-in upgrades passed.');
