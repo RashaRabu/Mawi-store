@@ -6,6 +6,12 @@ const hargaKeyReguler = {
   paket: [[2,10000],[4,15000],[10,30000],[30,80000]]
 };
 
+// Detail kit per rank. Level enchant ditulis seperti di Minecraft.
+const enchantCrocs = { protection: 'II', blast: 'II', feather: 'II', sharpness: 'II', efficiency: 'III' };
+const enchantNike = { protection: 'IV', blast: 'III', feather: 'III', sharpness: 'IV', efficiency: 'IV' };
+const enchantDior = { protection: 'III', blast: 'IV', feather: 'IV', sharpness: 'IV', efficiency: 'V' };
+const enchantMax = { protection: 'IV', blast: 'IV', feather: 'IV', sharpness: 'V', efficiency: 'V' };
+
 const STORE = {
   whatsapp: '628892910155',
   ip: 'mawi.my.id',
@@ -58,38 +64,46 @@ const STORE = {
       limit: { auction: 12, order: 12, sethome: 5 },
       commands: ['/craft','/ec','/hat'],
       fitur: ['Exclusive Prefix','Exclusive Nickname Color','Exclusive Armor Trim','Purchase Broadcast'],
+      gear: { material: 'Diamond', trim: 'Coast', trimMaterial: 'Emerald', enchant: enchantCrocs },
       foto: 'galery/webp/Crocs.webp', kit: '', cooldownJam: 72,
       bonusBeli: { shards: 2000, money: 500000, common: 2 } },
     { id: 'nike', nama: 'Nike', harga: 50000, diskon: 20, terjual: 0, warna: '#ffe600',
       limit: { auction: 16, order: 16, sethome: 8 },
       commands: ['/feed','/loom','/stonecutter'], fitur: [],
+      gear: { material: 'Diamond', trim: 'Sentry', trimMaterial: 'Lapis', enchant: enchantNike },
       foto: 'galery/webp/Nike.webp', kit: '', cooldownJam: 72,
       bonusBeli: { shards: 5000, money: 1000000, common: 4, primus: 1 } },
     { id: 'dior', nama: 'Dior', harga: 70000, diskon: 20, terjual: 0, warna: '#ff77b8',
       limit: { auction: 20, order: 20, sethome: 12 },
       commands: ['/anvil','/grindstone'], fitur: [],
+      gear: { material: 'Netherite', trim: 'Spire', trimMaterial: 'Amethyst', enchant: enchantDior },
       foto: 'galery/webp/Dior.webp', kit: '', cooldownJam: 72,
       bonusBeli: { shards: 7500, money: 1500000, common: 6, primus: 2, nemesis: 1 } },
     { id: 'rolex', nama: 'Rolex', harga: 100000, diskon: 20, terjual: 0, warna: '#00ff95',
       limit: { auction: 25, order: 25, sethome: 16 },
       commands: ['/smithingtable'], fitur: [],
+      gear: { material: 'Netherite', trim: 'Rib', trimMaterial: 'Gold', enchant: enchantMax },
       foto: 'galery/webp/Rolex.webp', kit: '', cooldownJam: 48,
       bonusBeli: { shards: 12000, money: 2000000, common: 8, primus: 3, nemesis: 2, baldwin: 1 } },
     { id: 'gucci', nama: 'Gucci', harga: 150000, diskon: 20, terjual: 0, warna: '#ff872a',
       limit: { auction: 35, order: 35, sethome: 20 },
       commands: ['/repair'], fitur: ['Akses Colored Chat','Exclusive Particles'],
+      gear: { material: 'Netherite', trim: 'Ward', trimMaterial: 'Redstone', enchant: enchantMax },
       foto: 'galery/webp/Gucci.webp', kit: '', cooldownJam: 48,
       bonusBeli: { shards: 20000, money: 3000000, common: 10, primus: 4, nemesis: 3, baldwin: 2, spawner: 1 } },
     { id: 'mawi', nama: 'Mawi', harga: 200000, diskon: 20, terjual: 0, warna: '#00d9ff',
       limit: { auction: 50, order: 50, sethome: 30 },
       commands: ['/repair all','/back'], fitur: ['Exclusive Join Message','Exclusive Join Sound','Priority Join'],
+      gear: { material: 'Netherite', trim: 'Silence', trimMaterial: 'Amethyst', enchant: enchantMax },
       foto: 'galery/webp/Mawi.webp', kit: '', cooldownJam: 48,
       bonusBeli: { shards: 30000, money: 5000000, common: 15, primus: 5, nemesis: 5, baldwin: 3, spawner: 2 } },
     { id: 'custom', nama: 'Custom', harga: 300000, diskon: 20, terjual: 0, warna: '#c998ff',
       unlimited: ['/home','/ah','/order'],
-      commands: ['/near'],
+      commands: ['/itemrename','/itemlore'],
       fitur: ['Custom Prefix','Bisa masuk saat server dalam maintenance'],
-      shardPerMenit: 20, semuaKit: true, foto: 'galery/webp/Custom.webp', kit: '' }
+      shardPerMenit: 20, semuaKit: true, cooldownJam: 48,
+      gear: { material: 'Netherite', trim: 'Eye', trimMaterial: 'Gold', enchant: enchantMax },
+      foto: 'galery/webp/Custom.webp', kit: '' }
   ],
 
   shards: [

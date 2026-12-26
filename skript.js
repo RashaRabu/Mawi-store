@@ -190,6 +190,29 @@ function rewardSection(q,from='') {
   return benefitList(heading,items,'extras rewards')+
     '<p class="bonus-note">Bonus hanya diberikan satu kali. Admin akan mengecek riwayat penerima.</p>';
 }
+function kitEquipment(gear) {
+  if (!gear) return '';
+  const {material,trim,trimMaterial,enchant:e}=gear;
+  const item=(name,enchants)=>`<dt>${name}</dt><dd>${esc(enchants)}</dd>`;
+  return `<details class="rank-terms kit-equipment">
+    <summary>Detail armor &amp; tools</summary>
+    <p>Armor trim · <strong>${esc(trim)}</strong> (${esc(trimMaterial)})</p>
+    <p class="kit-shared">Semua item di bawah punya <strong>Unbreaking III</strong> dan <strong>Mending</strong>.</p>
+    <h4>Armor ${esc(material)}</h4>
+    <dl>
+      ${item('Helmet','Protection '+e.protection)}
+      ${item('Chestplate','Protection '+e.protection)}
+      ${item('Leggings','Blast Protection '+e.blast)}
+      ${item('Boots','Protection '+e.protection+', Feather Falling '+e.feather)}
+    </dl>
+    <h4>Tools ${esc(material)}</h4>
+    <dl>
+      ${item('Sword','Sharpness '+e.sharpness)}
+      ${item('Pickaxe','Efficiency '+e.efficiency)}
+    </dl>
+  </details>`;
+}
+
 function kitDetails(p) {
   const command='/Kit '+p.nama;
   const photos=[].concat(p.kit || []).filter(Boolean);
@@ -203,6 +226,7 @@ function kitDetails(p) {
     ${p.cooldownJam?`<p>Cooldown kit · <strong>${esc(p.cooldownJam)} jam</strong> (${p.cooldownJam/24} hari)</p>`:''}
     ${p.semuaKit?'<p>Akses ke <strong>semua kit</strong></p>':''}
     ${photos.map((src,i)=>`<img class="kit" src="${esc(src)}" alt="Isi kit ${esc(p.nama)}${photos.length>1?' ('+(i+1)+')':''}">`).join('')}
+    ${kitEquipment(p.gear)}
   </section>`;
 }
 function rankDetails(p,from='') {

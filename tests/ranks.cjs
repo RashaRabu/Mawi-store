@@ -48,7 +48,23 @@ assert.equal(custom.semuaKit,true);
 assert.equal(custom.unlimited.join(','),'/home,/ah,/order');
 assert.ok(get('mawi').commands.includes('/back'));
 assert.ok(get('mawi30').commands.includes('/back'));
-assert.equal(custom.commands.join(','),'/near');
+assert.equal(custom.commands.join(','),'/itemrename,/itemlore');
+const gearSpecs = {
+  crocs: ['Diamond','Coast','Emerald','II','II','II','II','III'],
+  nike: ['Diamond','Sentry','Lapis','IV','III','III','IV','IV'],
+  dior: ['Netherite','Spire','Amethyst','III','IV','IV','IV','V'],
+  rolex: ['Netherite','Rib','Gold','IV','IV','IV','V','V'],
+  gucci: ['Netherite','Ward','Redstone','IV','IV','IV','V','V'],
+  mawi: ['Netherite','Silence','Amethyst','IV','IV','IV','V','V'],
+  custom: ['Netherite','Eye','Gold','IV','IV','IV','V','V']
+};
+for(const p of sale.filter(p=>p.type==='ranks')) {
+  const {material,trim,trimMaterial,enchant:e}=p.gear;
+  assert.deepEqual([material,trim,trimMaterial,e.protection,e.blast,e.feather,e.sharpness,e.efficiency],gearSpecs[p.rank||p.id]);
+  assert.equal(p.cooldownJam,['crocs','nike','dior'].includes(p.id)?72:48);
+  for(const photo of [].concat(p.kit).filter(Boolean))
+    assert.ok(fs.existsSync(path.join(__dirname,'..',photo)), photo);
+}
 assert.equal(quote(custom).total,300000);
 assert.throws(()=>quote(custom,1,'custom'));
 assert.throws(()=>quote(custom,1,'mawi30'));
