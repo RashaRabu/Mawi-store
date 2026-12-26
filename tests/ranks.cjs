@@ -60,6 +60,7 @@ const gearSpecs = {
 };
 for(const p of sale.filter(p=>p.type==='ranks')) {
   const {material,trim,trimMaterial,enchant:e}=p.gear;
+  assert.equal(p.kit, `galery/kit/${p.rank||p.id}.webp`);
   assert.deepEqual([material,trim,trimMaterial,e.protection,e.blast,e.feather,e.sharpness,e.efficiency],gearSpecs[p.rank||p.id]);
   assert.equal(p.cooldownJam,['crocs','nike','dior'].includes(p.id)?72:48);
   for(const photo of [].concat(p.kit).filter(Boolean))

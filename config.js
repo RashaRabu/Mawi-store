@@ -89,7 +89,7 @@ const STORE = {
       limit: { auction: 35, order: 35, sethome: 20 },
       commands: ['/repair'], fitur: ['Akses Colored Chat','Exclusive Particles'],
       gear: { material: 'Netherite', trim: 'Ward', trimMaterial: 'Redstone', enchant: enchantMax },
-      foto: 'galery/webp/Gucci.webp', kit: '', cooldownJam: 48,
+      foto: 'galery/webp/Gucci.webp', kit: 'galery/kit/gucci.webp', cooldownJam: 48,
       bonusBeli: { shards: 20000, money: 3000000, common: 10, primus: 4, nemesis: 3, baldwin: 2, spawner: 1 } },
     { id: 'mawi', nama: 'Mawi', harga: 200000, diskon: 20, terjual: 0, warna: '#00d9ff',
       limit: { auction: 50, order: 50, sethome: 30 },
