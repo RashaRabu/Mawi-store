@@ -126,7 +126,10 @@ dialog .price{margin:24px 0 15px}
 .kit-status{display:block;font-size:.88rem;color:#bbb}
 .rank-kit p,.kit-status:not(:empty){margin:10px 0 0}
 .rank-kit p strong{color:#6dd5fc}
-.product-info .kit{display:block;width:100%;height:auto;margin-top:14px;border-radius:5px}
+.kit-photo{display:block;margin-top:14px;cursor:zoom-in;text-align:center}
+.kit-photo span{display:inline-block;color:#ccc;font-size:.875rem;margin-top:6px}
+.kit-photo:hover span,.kit-photo:focus-visible span{color:var(--promo)}
+.product-info .kit{display:block;width:100%;height:auto;border-radius:5px}
 .purchase{border-top:1px solid #303030;margin-top:clamp(24px,6vw,38px);padding-top:20px}
 .purchase .price{font-size:1.45rem;line-height:1.35;margin:0 0 20px}
 .purchase .btn,.product .actions .btn,.btn.wide:not(.secondary){background:var(--promo);color:#193f16}

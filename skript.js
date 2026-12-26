@@ -225,7 +225,10 @@ function kitDetails(p) {
     <span class="kit-status" role="status"></span>
     ${p.cooldownJam?`<p>Cooldown kit · <strong>${esc(p.cooldownJam)} jam</strong> (${p.cooldownJam/24} hari)</p>`:''}
     ${p.semuaKit?'<p>Akses ke <strong>semua kit</strong></p>':''}
-    ${photos.map((src,i)=>`<img class="kit" src="${esc(src)}" alt="Isi kit ${esc(p.nama)}${photos.length>1?' ('+(i+1)+')':''}">`).join('')}
+    ${photos.map((src,i)=>`<a class="kit-photo" href="${esc(src)}" target="_blank" rel="noopener">
+      <img class="kit" src="${esc(src)}" alt="Isi kit ${esc(p.nama)}${photos.length>1?' ('+(i+1)+')':''}">
+      <span>Lihat ukuran penuh</span>
+    </a>`).join('')}
     ${kitEquipment(p.gear)}
   </section>`;
 }
@@ -614,7 +617,7 @@ function render() {
   window.scrollTo(0,0);
 }
 modal.addEventListener('error',e=>{
-  if(e.target.matches('img.kit')) e.target.remove();
+  if(e.target.matches('img.kit')) e.target.closest('.kit-photo').remove();
 },true);
 document.addEventListener('click',async e=>{
   if(e.target===modal) {modal.close();return;}
