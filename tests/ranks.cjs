@@ -35,6 +35,8 @@ const rewards=q=>keys.map(key=>Object.fromEntries(q.rewards)[key]||0);
 assert.equal(all.filter(p=>p.id==='custom').length,1);
 assert.equal(all.filter(p=>p.shardPerMenit).length,1);
 const custom=get('custom');
+const customBonus=[30000,7500000,20,8,7,5,3];
+assert.deepEqual(rewards(quote(sale.find(p=>p.id==='custom'),1,'',christmas)),customBonus);
 assert.equal(STORE.upgradeRank,false);
 for(const p of all.filter(p=>p.type==='ranks')) {
   assert.equal(canUpgradeRank(p),false);
@@ -76,7 +78,7 @@ tiers.forEach(([id,price,limit,home,hours,bonus],i)=>{
   assert.equal(quote(p).total,price);
   assert.deepEqual(rewards(quote(p)),bonus);
   assert.equal(quote(custom,1,id).total,300000-price);
-  assert.equal(quote(custom,1,id).rewards.length,0);
+  assert.deepEqual(rewards(quote(custom,1,id)),customBonus.map((v,k)=>v-bonus[k]));
   assert.throws(()=>quote(p,1,'custom'));
   tiers.forEach(([from,cost,,,,previous],j)=>{
     if(j>=i) return assert.throws(()=>quote(p,1,from));
@@ -90,5 +92,6 @@ for(const [id,price] of [['gucci30',50000],['mawi30',60000]]) {
   assert.equal(quote(get(id)).rewards.length,0);
   assert.throws(()=>quote(get(id),1,'crocs'));
 }
-assert.equal(quote(get('custom')).rewards.length,0);
+assert.deepEqual(rewards(quote(custom)),customBonus);
+assert.ok(!quote(custom,1,'mawi').rewards.some(([key])=>key==='shards'));
 console.log('Christmas discount and banner labels passed. Upgrades disabled by default. Regular prices, promos and 21 opt-in upgrades passed.');

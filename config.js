@@ -103,7 +103,8 @@ const STORE = {
       fitur: ['Custom Prefix','Bisa masuk saat server dalam maintenance'],
       shardPerMenit: 20, semuaKit: true, cooldownJam: 48,
       gear: { material: 'Netherite', trim: 'Eye', trimMaterial: 'Gold', enchant: enchantMax },
-      foto: 'galery/webp/Custom.webp', kit: 'galery/kit/custom.webp' }
+      foto: 'galery/webp/Custom.webp', kit: 'galery/kit/custom.webp',
+      bonusBeli: { shards: 30000, money: 7500000, common: 20, primus: 8, nemesis: 7, baldwin: 5, spawner: 3 } }
   ],
 
   shards: [
