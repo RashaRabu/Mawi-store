@@ -29,7 +29,7 @@ const categories = {
   ranks:['RANKS','Pilih rank untuk melihat fitur, permission dan isi kit.'],
   shards:['SHARDS','Top up shards untuk membeli item dan upgrade di dalam game.'],
   keys:['CRATE KEYS','Pilih crate dan jumlah key yang kamu mau.'],
-  leaderboard:['Leaderboard','Belum tersedia']
+  leaderboard:['Leaderboard','Peringkat pemain MawiSMP']
 };
 const rules = 'Pastikan nickname dan produk yang dibeli sudah benar. Pembelian yang telah diproses tidak dapat di-refund, kecuali karena kesalahan pihak MawiSMP atau ketentuan hukum. Pembelian tidak memberikan kekebalan terhadap peraturan server. Dengan membeli, kamu dianggap menyetujui ketentuan tersebut.';
 const read = key => { try { return JSON.parse(localStorage.getItem('mawi2_'+key)); } catch { return null; } };
@@ -55,6 +55,11 @@ function header() {
   $('header').innerHTML=`<a class="brand" href="#home"><img src="${esc(STORE.logo)}" alt="">MawiSMP</a>
     <nav><a href="#cart" aria-label="Keranjang, ${cart.length} produk" title="Keranjang">${icon('cart')}${cart.length?`<b>${cart.length}</b>`:''}</a>
     <a href="#account" aria-label="Akun Minecraft" title="${esc(user?.nick||'Login')}">${icon('user')}</a></nav>`;
+  if(user){
+    const btn=$('header a[href="#account"]');
+    MawiStats.avatar(btn);
+    btn.onclick=e=>{e.preventDefault();MawiStats.own(btn)};
+  }
 }
 function wordmark(){
   const letters={
@@ -103,7 +108,7 @@ function saleBanner() {
 }
 function home() {
   return saleBanner()+`<section class="grid categories">${Object.entries(categories).map(([id,[title]],i)=>
-    `<a class="category" href="#${id}"><div class="photo" style="--x:${i%2*100}%;--y:${Math.floor(i/2)*100}%;${STORE.covers[id]?`background-image:url('${esc(STORE.covers[id])}');background-size:cover;background-position:center`:''}"></div><div class="caption"><h2>${title}</h2>Click to view</div></a>`).join('')}</section>
+    `<a class="category" href="${id==='leaderboard'?'./leaderboard.html':'#'+id}"><div class="photo" style="--x:${i%2*100}%;--y:${Math.floor(i/2)*100}%;${STORE.covers[id]?`background-image:url('${esc(STORE.covers[id])}');background-size:cover;background-position:center`:''}"></div><div class="caption"><h2>${title}</h2>Click to view</div></a>`).join('')}</section>
     <section class="grid notes"><article class="box"><h2>Informasi</h2><p>Kami terus menjaga server tetap online dan mengembangkan fitur baru. Setiap pembelian di toko ini membantu tim MawiSMP membiayai operasional server. Terima kasih sudah ikut mendukung kami!</p></article>
     <article class="box"><h2>Rules pembelian</h2><p>${rules}</p><a class="link terms-link" href="#rules">Ketentuan rank</a></article></section>`;
 }
@@ -604,9 +609,7 @@ function render() {
       e.preventDefault();
       const u=getPerson(e.target);
       if(!u)return;
-      user=u; save('user',user);
-      go(returnToCart||cart.length?'cart':'home');
-      returnToCart=false;
+      loginDone(u);
     };
   } else if(route==='tutorial') $('main').innerHTML=tutorial();
   else if(route==='rules') $('main').innerHTML=heading('Rules pembelian',rules)+
@@ -670,30 +673,71 @@ document.addEventListener('click',async e=>{
   if(act==='logout') {user=null;save('user',null);returnToCart=false;go('home');}
 });
 document.body.style.setProperty('--wall','url("'+STORE.background+'")');
-const loader = $('#loader');
+const {accountSession}=MawiStats;
+window.addEventListener('mawi-logout',()=>{user=null;returnToCart=false;render()});
+function loginDone(u){
+ if(!accountSession.write(u)){
+  tell('Akun gagal disimpan. Izinkan penyimpanan situs di browser ini.');
+  return;
+ }
+ user=u;
+ if(new URLSearchParams(location.search).get('from')==='leaderboard'){
+  location.replace('./leaderboard.html?me=1');
+  return;
+ }
+ if(returnToCart||cart.length)go('cart');
+ else{
+  go('home');
+  showAfterLoad=true;
+ }
+ returnToCart=false;
+}
+let showAfterLoad=false;
+function pageReady(){
+ if(showAfterLoad&&user&&route==='home')MawiStats.own($('header a[href="#account"]'));
+ showAfterLoad=false;
+}
+accountSession.watch(u=>{
+ user=u;
+ MawiStats.hide();
+ if(route==='account'||route==='cart')render();
+ else header();
+});
+window.addEventListener('hashchange',()=>{
+ MawiStats.hide();
+ if(location.hash!=='#account'&&new URLSearchParams(location.search).get('from')==='leaderboard')
+  history.replaceState(null,'',location.pathname+location.hash);
+});
+// One page transition per navigation. Redrawing a tab or dialog stays local.
+const loader = document.getElementById('loader');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let loadingFrame;
-
-function loadPage() {
+function runPageLoader(onReady){
   cancelAnimationFrame(loadingFrame);
   loader.classList.remove('done');
-  loader.textContent = '1';
-  render();
-  if (reducedMotion.matches) {
+  loader.textContent='1';
+  let elapsed=0,previous;
+  function count(time){
+    // Avoid skipping the count when a frame is delayed by the initial skin render.
+    elapsed+=Math.min(50,time-(previous??time));
+    previous=time;
+    const progress = reducedMotion.matches ? 1 : Math.min(1,elapsed/550);
+    loader.textContent=String(1+Math.floor(progress*99));
+    if(progress<1){
+      loadingFrame=requestAnimationFrame(count);
+      return;
+    }
     loader.classList.add('done');
-    return;
+    onReady?.();
   }
-  let start;
-  function count(time) {
-    start ??= time;
-    const progress = Math.min(1, (time - start) / 550);
-    loader.textContent = String(1 + Math.floor(progress * 99));
-    if (progress < 1) loadingFrame = requestAnimationFrame(count);
-    else loader.classList.add('done');
-  }
-  loadingFrame = requestAnimationFrame(count);
+  if(reducedMotion.matches)count(0);
+  else loadingFrame=requestAnimationFrame(count);
 }
+window.addEventListener('pageshow',event=>{
+  if(event.persisted)runPageLoader();
+});
 
+function loadPage(){render();runPageLoader(pageReady)}
 window.addEventListener('hashchange', loadPage);
 footer();
 loadPage();
