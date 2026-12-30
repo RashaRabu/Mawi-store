@@ -18,7 +18,7 @@ const STORE = {
   // Aktifkan lagi setelah pengecekan rank di MawiStat siap.
   upgradeRank: false,
   // Profil & leaderboard MawiStat. Bisa juga URL HTTPS Pages terpisah.
-  statsUrl: '/api/stats',
+  statsUrl: 'https://mawi-stats.yandibanci.workers.dev/api/stats',
   // URL publik API MawiStat, misalnya https://stats.example.org/api/stats.
   // Kosong = minta admin memeriksa rank di WhatsApp sebelum pembayaran.
   // Isi prefixBedrock sesuai Floodgate, misalnya '.'. null = belum diketahui.
