@@ -36,3 +36,9 @@ Empat banner kategori dan latar gua es di folder `galery` adalah versi WebP 1280
 Profil dan leaderboard membaca API MawiStat melalui `STORE.statsUrl`. Gunakan URL API lengkap dan set `STORE_ORIGIN` di Worker jika domain toko terpisah. Jangan taruh SYNC_KEY di frontend.
 
 Pencarian leaderboard mencakup semua halaman kategori, termasuk pemain Java offline-mode yang sudah tersinkron. Pilih nama untuk membuka profil, membandingkan dua pemain, melihat syarat badge, atau menyimpan Player Card PNG. Browser yang mendukung berbagi berkas juga menampilkan tombol Bagikan.
+
+### Skin dan selebrasi podium
+
+Model Slim menggunakan lengan selebar 3 piksel, sedangkan Classic memakai 4 piksel. Renderer mendahulukan metadata model untuk skin modern. Jika MawiStat hanya mengirim hash, renderer memeriksa area kosong tekstur lengan. Skin lama 64×32 selalu memakai Classic. Jalankan `node tests/skins.cjs` untuk menguji kedua model.
+
+Selebrasi tiga besar diputar saat membuka atau mengganti kategori dan periode vote. Pencarian dan perpindahan halaman daftar tidak mengulanginya. Podium Team memakai skin pemain dengan poin Overall tertinggi dari setiap tim. Preferensi kurangi gerakan di perangkat mematikan selebrasi otomatis.
