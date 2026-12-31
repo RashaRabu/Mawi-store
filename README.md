@@ -33,4 +33,4 @@ Empat banner kategori dan latar gua es di folder `galery` adalah versi WebP 1280
 
 ## Statistik MawiSMP
 
-Halaman leaderboard.html dan profil akun memakai API MawiStat 0.3.0 melalui `STORE.statsUrl` di config.js. Default `/api/stats` untuk Pages satu domain. Kalau terpisah, isi URL Pages lengkap dan set `STORE_ORIGIN` pada proyek Pages. Ikuti PASANG.md di paket MawiStat. Worker di setup-mawistat hanya untuk cek rank dan tidak menyediakan statistik. Jangan taruh SYNC_KEY di frontend.
+Halaman leaderboard.html dan profil akun memakai API MawiStat 0.3.1 melalui `STORE.statsUrl` di config.js. Default `/api/stats` untuk Pages satu domain. Kalau terpisah, isi URL Pages lengkap dan set `STORE_ORIGIN` pada proyek Pages. Ikuti PASANG.md di paket MawiStat. Worker di setup-mawistat hanya untuk cek rank dan tidak menyediakan statistik. Jangan taruh SYNC_KEY di frontend.
