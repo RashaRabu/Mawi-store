@@ -23,7 +23,7 @@ Toko menghitung estimasi dan menyusun pesan WhatsApp. Admin memeriksa riwayat bo
 
 ## Cek rank
 
-Toko memakai `STORE.statsUrl` untuk melihat grup pemain. Gunakan `rankCheck.grup` untuk alias LuckPerms. Jika data lebih lama dari 30 menit atau grup tidak dikenal, admin memeriksa rank lewat WhatsApp. Nominal di toko masih estimasi.
+Toko membaca grup terbaru melalui `STORE.statsUrl` dengan `view=rank&player=NamaPlayer`. Tombol Upgrade memakai akun yang tersimpan atau meminta nickname dan edisi. Gift mengecek penerima saat nama atau edisi berubah. Keranjang mengecek ulang saat checkout. Pembeli tidak memilih rank asal sendiri. Gunakan `rankCheck.grup` untuk alias LuckPerms. Jika data lebih lama dari 30 menit atau grup tidak dikenal, admin memeriksa rank lewat WhatsApp. Nominal di toko masih estimasi.
 
 ## Pemrosesan pesanan
 
