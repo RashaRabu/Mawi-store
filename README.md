@@ -42,3 +42,10 @@ Pencarian leaderboard mencakup semua halaman kategori, termasuk pemain Java offl
 Model Slim menggunakan lengan selebar 3 piksel, sedangkan Classic memakai 4 piksel. Renderer mendahulukan metadata model untuk skin modern. Jika MawiStat hanya mengirim hash, renderer memeriksa area kosong tekstur lengan. Skin lama 64×32 selalu memakai Classic. Jalankan `node tests/skins.cjs` untuk menguji kedua model.
 
 Selebrasi tiga besar diputar saat membuka atau mengganti kategori dan periode vote. Pencarian dan perpindahan halaman daftar tidak mengulanginya. Podium Team memakai skin pemain dengan poin Overall tertinggi dari setiap tim. Preferensi kurangi gerakan di perangkat mematikan selebrasi otomatis.
+
+### Sorotan dan profil
+
+- **Top Gainer** membandingkan saldo bersih hari ini. Champions mencakup pekan ini dan pekan lalu. Laporan menghitung kill, death, total saldo tersinkron dan pemain baru berdasarkan First Join. Hari serta bulan mengikuti WIB, pekan dimulai Senin.
+- **Peringkat kamu** di bawah daftar memakai akun yang tersimpan. Target adalah nilai pemain terdekat yang lebih tinggi. Tekan Perbarui untuk mengambil data terbaru, termasuk waktu sinkronisasi.
+- **Server Wrapped** membandingkan catatan bulan berjalan dan bulan sebelumnya. Rekor kill streak, streak aktif dan First Join memerlukan plugin MawiStat 0.3.5. Riwayat lama yang belum tercatat tidak direkonstruksi.
+- Gaya bermain mengikuti peringkat terbaik bernilai positif. Urutan saat seri adalah Fighter, Collector, Merchant, Grinder, Supporter. Gelar dipilih dari statistik terbaru dalam urutan PvP Demon (100 kill dan K/D 2), Shard Collector (10.000), The Millionaire ($1M), Veteran (100 jam), Loyal Voter (10 vote), First Blood (1 kill) dan Newcomer.
