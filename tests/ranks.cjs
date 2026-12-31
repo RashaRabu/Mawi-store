@@ -37,7 +37,10 @@ assert.equal(all.filter(p=>p.shardPerMenit).length,1);
 const custom=get('custom');
 const customBonus=[30000,7500000,20,8,7,5,3];
 assert.deepEqual(rewards(quote(sale.find(p=>p.id==='custom'),1,'',christmas)),customBonus);
-assert.equal(STORE.upgradeRank,false);
+assert.equal(STORE.upgradeRank,true);
+assert.equal(STORE.rankCheck.url,STORE.statsUrl);
+assert.equal(quote(sale.find(p=>p.id==='nike'),1,'crocs',christmas).total,24000);
+STORE.upgradeRank=false;
 for(const p of all.filter(p=>p.type==='ranks')) {
   assert.equal(canUpgradeRank(p),false);
   assert.equal(quote(p).total,p.harga);
@@ -94,4 +97,4 @@ for(const [id,price] of [['gucci30',50000],['mawi30',60000]]) {
 }
 assert.deepEqual(rewards(quote(custom)),customBonus);
 assert.ok(!quote(custom,1,'mawi').rewards.some(([key])=>key==='shards'));
-console.log('Christmas discount and banner labels passed. Upgrades disabled by default. Regular prices, promos and 21 opt-in upgrades passed.');
+console.log('Christmas discount and banner labels passed. Upgrades enabled with discounted differences. Regular prices, promos and 21 upgrades passed.');
