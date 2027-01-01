@@ -98,3 +98,13 @@ for(const [id,price] of [['gucci30',50000],['mawi30',60000]]) {
 assert.deepEqual(rewards(quote(custom)),customBonus);
 assert.ok(!quote(custom,1,'mawi').rewards.some(([key])=>key==='shards'));
 console.log('Christmas discount and banner labels passed. Upgrades enabled with discounted differences. Regular prices, promos and 21 upgrades passed.');
+
+const misc=sale.filter(p=>p.type==='miscellaneous');
+assert.deepEqual(Array.from(misc.slice(0,6),p=>quote(p).total),[10000,30000,15000,30000,50000,30000]);
+assert.equal(misc.length,7);
+const donation=misc.find(p=>p.nominal);
+assert.equal(quote(donation,12345).total,12345);
+assert.equal(quote(misc[5],2).total,60000);
+for(const invalid of [0,-1,1.1,1000000000,NaN])assert.throws(()=>quote(donation,invalid));
+assert.throws(()=>quote(donation,2000,'crocs'));
+console.log('Miscellaneous prices and custom donations passed.');
